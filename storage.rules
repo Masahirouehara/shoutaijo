@@ -1,27 +1,31 @@
 rules_version = '2';
 
 // ============================================================================
-// 【注意】これは試作（プロトタイプ）用のルールです。本番運用には使わないでください。
-//
-// - 結婚式の写真（weddings/{weddingId}/photos/ 配下）は「誰でも」閲覧・アップロード・
-//   削除できる設定になっています（画像形式・15MB未満のみアップロード可）。
-// - 第三者による不適切な画像のアップロードや、写真の削除を防ぐことはできません。
-// - 本格運用では Firebase Authentication を導入し、
-//     ・アップロードは主催者とカメラマン（認証済みユーザー）のみ
-//     ・削除は主催者のみ
-//     ・閲覧はその結婚式のゲストのみ
-//   に制限するルールへ必ず置き換えてください。
+// 結婚式の写真（weddings/{weddingId}/photos/ 配下）
+// - 閲覧: 誰でも可（ゲストの招待状ページに表示するため）
+// - 新規アップロード: 誰でも可（カメラマンはログインなし）。画像形式・15MB未満のみ
+// - 上書き・削除: その結婚式の所有者（Firestore の weddings/{id}.ownerUid）のみ
+//   ※ Firestore を参照するため、初回デプロイ時に Storage から Firestore への
+//     アクセス許可（クロスサービスルール）を求められたら許可してください。
 // ============================================================================
 
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // 試作用: 結婚式の写真の読み書きを許可
+    function isWeddingOwner(weddingId) {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/weddings/$(weddingId)).data.ownerUid == request.auth.uid;
+    }
+    function validImage() {
+      return request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
     match /weddings/{weddingId}/photos/{fileName} {
       allow read: if true;
-      allow create, update: if request.resource.size < 15 * 1024 * 1024
-                            && request.resource.contentType.matches('image/.*');
-      allow delete: if true;
+      allow create: if validImage();
+      allow update: if validImage() && isWeddingOwner(weddingId);
+      allow delete: if isWeddingOwner(weddingId);
     }
 
     // それ以外のパスはすべて拒否

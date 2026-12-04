@@ -4,4 +4,5 @@
 
 - データは Firebase Firestore、写真は Firebase Storage に保存
 - ゲストは招待URL（`?join=招待コード`）から専用画面で出欠を回答できます
-- セキュリティルールは `firestore.rules` / `storage.rules` を参照（試作用。本格運用では認証の追加が必要）
+- 主催者は Firebase Authentication（メールアドレス＋パスワード）でログインして管理します（ゲストはログイン不要）
+- データは公開情報（`weddings`）・ゲストの回答（`weddings/{id}/rsvps`）・主催者専用情報（`weddingPrivate`）に分離し、`firestore.rules` / `storage.rules` でアクセスを制御しています

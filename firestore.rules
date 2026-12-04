@@ -1,28 +1,165 @@
 rules_version = '2';
 
 // ============================================================================
-// 【注意】これは試作（プロトタイプ）用のルールです。本番運用には使わないでください。
+// 結婚式の招待状アプリ Firestore セキュリティルール
 //
-// - weddings コレクションは「誰でも」読み書き・削除できる設定になっています。
-// - ゲストの住所・メールアドレス・アレルギー等の個人情報も、weddings ドキュメントに
-//   埋め込まれているため、プロジェクトIDを知る第三者が Firestore から直接取得・改ざん・
-//   削除できてしまいます（アプリ画面上で隠していても、データとしては保護されていません）。
-// - 本格運用では Firebase Authentication を導入し、
-//     ・主催者（ドキュメント所有者の uid）だけが結婚式データを読み書き・削除できる
-//     ・ゲストの個人情報は別コレクション／サブコレクションに分け、主催者のみ閲覧可能にする
-//     ・ゲストは自分の回答だけを作成・更新できる（Cloud Functions 経由にする等）
-//   といった認証・認可つきのルールに必ず置き換えてください。
+//   weddings/{id}                     公開情報（招待状の内容）。誰でも閲覧可。
+//                                     作成はログイン必須（ownerUid = 本人）、更新・削除は所有者のみ。
+//                                     例外: 未ログインのカメラマンは photos への「写真1件の追加」だけ可。
+//   weddings/{id}/rsvps/{rsvpId}      ゲストの回答。ID は「正規化した名前＋確認コード」から計算した値。
+//                                     作成は誰でも、取得(get)は ID を知っている人、一覧(list)・削除は所有者のみ。
+//                                     更新は確認コードが一致する場合（ゲストは回答内容のみ）または所有者。
+//   weddings/{id}/nijikaiRsvps/{id}   二次会の回答（ID はランダム）。作成は誰でも、一覧・削除は所有者のみ。
+//   weddingPrivate/{id}               ご祝儀メモ・テーブル構成など主催者専用の情報。所有者のみ読み書き可。
 // ============================================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 試作用: 結婚式データ（1件 = 1ドキュメント）の読み書きを許可
-    match /weddings/{weddingId} {
-      allow read, write: if true;
+    function signedIn() { return request.auth != null; }
+    function weddingPath(wid) { return /databases/$(database)/documents/weddings/$(wid); }
+    function isOwner(wid) {
+      return signedIn() && get(weddingPath(wid)).data.ownerUid == request.auth.uid;
+    }
+    function isStr(v, max) { return v is string && v.size() <= max; }
+
+    // ---------- 公開ドキュメント ----------
+    function validPublic(d) {
+      return d.ownerUid is string
+        && d.inviteCode is string && d.inviteCode.matches('[A-Z0-9]{6}')
+        && d.status in ['active', 'cancelled']
+        // ゲストの回答・ご祝儀などの非公開情報を公開ドキュメントに置かせない
+        && !d.keys().hasAny(['guests', 'gifts', 'seating', 'tables', 'rsvps', 'ownerKey', 'cameraKey']);
+    }
+    // 招待コードを変えたときは codeSetAt をサーバー時刻にする（同じコードの割り込み対策）
+    function codeStampOk() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return (after.inviteCode == before.inviteCode && after.get('codeSetAt', null) == before.get('codeSetAt', null))
+        || (after.inviteCode != before.inviteCode && after.codeSetAt == request.time);
+    }
+    function validCameraPhoto(p, wid) {
+      return p is map
+        && p.keys().hasOnly(['id', 'url', 'path', 'name', 'by', 'uploadedAt'])
+        && p.by == 'camera'
+        && isStr(p.id, 40) && isStr(p.name, 100) && p.uploadedAt is int
+        && p.path is string && p.path.matches('weddings/' + wid + '/photos/[^/]+')
+        && isStr(p.url, 2000)
+        && p.url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/weddings%2F' + wid + '%2Fphotos%2F[^/?]+[?].*');
+    }
+    // カメラマン（未ログイン）: 中止されていない結婚式の photos 末尾に1件追加するだけ
+    function cameraAppend(wid) {
+      let before = resource.data.get('photos', []);
+      let after = request.resource.data.get('photos', []);
+      return resource.data.get('status', 'active') != 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photos', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && after.size() == before.size() + 1
+        && after.size() <= 1000
+        && after[0:before.size()] == before
+        && validCameraPhoto(after[before.size()], wid);
     }
 
-    // それ以外のコレクションはすべて拒否
+    // ---------- 回答 ----------
+    function validAnswer(d) {
+      return isStr(d.name, 40) && d.name.size() > 0
+        && isStr(d.get('kana', ''), 60)
+        && d.status in ['attend', 'decline', 'pending']
+        && d.side in ['groom', 'bride']
+        && d.get('companions', []) is list && d.get('companions', []).size() <= 10
+        && isStr(d.get('allergy', ''), 500)
+        && isStr(d.get('message', ''), 1000)
+        && d.seatCode is string && d.seatCode.matches('[0-9]{4}');
+    }
+    function guestKeys() {
+      return ['name', 'kana', 'status', 'side', 'companions', 'allergy', 'message', 'seatCode', 'inviteCode', 'answeredAt', 'updatedAt'];
+    }
+    function hostKeys() { return guestKeys().concat(['seat', 'byHost']); }
+    // 中止されておらず、現在の招待コードで回答していること
+    function acceptsAnswers(wid, d) {
+      let w = get(weddingPath(wid)).data;
+      return w.get('status', 'active') != 'cancelled' && d.get('inviteCode', '') == w.inviteCode;
+    }
+    function validNiji(d) {
+      return isStr(d.eventId, 40)
+        && isStr(d.name, 40) && d.name.size() > 0
+        && d.status in ['attend', 'decline', 'pending']
+        && d.count is int && d.count >= 1 && d.count <= 10
+        && isStr(d.get('message', ''), 500);
+    }
+
+    match /weddings/{wid} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validPublic(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.codeSetAt == request.time;
+      allow update: if (signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
+          && validPublic(request.resource.data)
+          && codeStampOk())
+        || cameraAppend(wid);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /rsvps/{rid} {
+        // ID は名前＋確認コードから計算した推測困難な値。ID を知っている人だけが取得できる
+        allow get: if true;
+        allow list: if isOwner(wid);
+        allow create: if rid.matches('r_[0-9a-f]{40}')
+          && validAnswer(request.resource.data)
+          && ((isOwner(wid)
+                && request.resource.data.keys().hasOnly(hostKeys())
+                && isStr(request.resource.data.get('seat', ''), 20))
+            || (request.resource.data.keys().hasOnly(guestKeys())
+                && acceptsAnswers(wid, request.resource.data)
+                && request.resource.data.answeredAt == request.time
+                && request.resource.data.updatedAt == request.time));
+        allow update: if validAnswer(request.resource.data)
+          // 確認コードが一致すること（コード自体は変更不可。ID もコードから計算されている）
+          && request.resource.data.seatCode == resource.data.seatCode
+          && ((isOwner(wid)
+                && request.resource.data.keys().hasOnly(hostKeys())
+                && isStr(request.resource.data.get('seat', ''), 20))
+            || (request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(['kana', 'status', 'side', 'companions', 'allergy', 'message', 'inviteCode', 'updatedAt'])
+                && acceptsAnswers(wid, request.resource.data)
+                && request.resource.data.updatedAt == request.time));
+        allow delete: if isOwner(wid);
+      }
+
+      match /nijikaiRsvps/{rid} {
+        allow get: if true;
+        allow list, delete: if isOwner(wid);
+        allow create: if rid.matches('[A-Za-z0-9]{20}')
+          && validNiji(request.resource.data)
+          && request.resource.data.keys().hasOnly(['eventId', 'name', 'status', 'count', 'message', 'inviteCode', 'answeredAt', 'updatedAt'])
+          && request.resource.data.answeredAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && acceptsAnswers(wid, request.resource.data);
+        allow update: if validNiji(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'status', 'count', 'message', 'inviteCode', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && acceptsAnswers(wid, request.resource.data);
+      }
+    }
+
+    // ---------- 主催者専用 ----------
+    match /weddingPrivate/{wid} {
+      allow read: if isOwner(wid) && (resource == null || resource.data.ownerUid == request.auth.uid);
+      // 公開ドキュメントと同じバッチで作るため getAfter で所有者を確認する
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && getAfter(weddingPath(wid)).data.ownerUid == request.auth.uid;
+      allow update: if isOwner(wid)
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isOwner(wid);
+    }
+
+    // それ以外はすべて拒否
     match /{document=**} {
       allow read, write: if false;
     }
