@@ -270,6 +270,8 @@ const MAX_PHOTO = 15 * 1024 * 1024;
 const BASE = location.origin + location.pathname;
 const params = new URLSearchParams(location.search);
 const GUEST_ONLY = !!window.__GUEST_ONLY__;
+const HOST_ONLY = !!window.__HOST_ONLY__;
+const PUBLIC_BASE = HOST_ONLY ? 'https://shoutaijo.web.app/' : (location.origin + location.pathname);
 const $app = document.getElementById('app');
 const STATUS = { attend: 'ご出席', decline: 'ご欠席', pending: '未定' };
 const STATUS_S = { attend: '出席', decline: '欠席', pending: '未定' };
@@ -289,7 +291,7 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2
 const ts = () => firebase.firestore.FieldValue.serverTimestamp();
 const people = g => 1 + (g.companions || []).length;
 const coupleName = w => `${w.groom?.name || '新郎'} & ${w.bride?.name || '新婦'}`;
-const inviteUrl = w => `${BASE}?join=${encodeURIComponent(w.inviteCode || '')}`;
+const inviteUrl = w => `${PUBLIC_BASE}?join=${encodeURIComponent(w.inviteCode || '')}`;
 
 function fmtDate(s) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || '';
@@ -434,8 +436,8 @@ function go(hash) { if (location.hash === '#' + hash) route(); else location.has
 function route() {
   stopSubs();
   state.error = ''; state.loading = true; state.guestEdit = state.schedEdit = state.noticeEdit = state.nijiEdit = state.giftEdit = null;
-  if (params.has('join')) return startGuest(params.get('join'));
-  if (params.has('camera')) return startCamera(params.get('camera'), params.get('k') || '');
+  if (params.has('join') && !HOST_ONLY) return startGuest(params.get('join'));
+  if (params.has('camera') && !HOST_ONLY) return startCamera(params.get('camera'), params.get('k') || '');
   if (GUEST_ONLY) { state.mode = 'top'; state.loading = false; return render(); }
   if (params.has('host')) {
     // 主催者用URL（別端末での管理用）: キーを取り込み、URLからキーを消す
@@ -448,6 +450,7 @@ function route() {
   if (h === 'hosts') return startHostList();
   if (h === 'new') { state.mode = 'hostNew'; state.loading = false; return render(); }
   if (h.startsWith('host/')) return startHost(decodeURIComponent(h.slice(5)));
+  if (HOST_ONLY) return startHostList();
   state.mode = 'top'; state.loading = false; render();
 }
 
@@ -854,7 +857,7 @@ function giftsTab(w, add) {
 
 function shareTab(w, add) {
   const inv = inviteUrl(w);
-  const cam = `${BASE}?camera=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.cameraKey || '')}`;
+  const cam = `${PUBLIC_BASE}?camera=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.cameraKey || '')}`;
   const host = `${BASE}?host=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.ownerKey || '')}`;
   let qr;
   try { const svg = QR.svg(inv); qr = `<div class="qr">${svg}</div><a class="btn sm" download="invite-qr-${esc(w.inviteCode)}.svg" href="data:image/svg+xml;charset=utf-8,${esc(encodeURIComponent(svg))}">QRコードを保存（SVG）</a>`; }
