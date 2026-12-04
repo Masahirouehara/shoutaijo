@@ -537,11 +537,9 @@ function topSecs() {
       <p class="muted">招待状に記載の6文字の招待コードを入力してください（大文字・小文字は区別しません）。</p>
       <form data-form="join" class="row"><input name="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: AB2CD3" required><button class="btn primary">招待状をひらく</button></form>
       ${state.joinError ? `<p class="err">${esc(state.joinError)}</p>` : ''}
+      <p class="muted" style="margin-top:12px">招待URL（QRコード）をお持ちの方は、そちらを開くと直接招待状が表示されます。</p>
     </div>
-    <div class="card subtle"><h2>主催者（新郎新婦）の方</h2>
-      <p class="muted">結婚式の作成・ゲスト管理・席次・写真などの管理はこちら。</p>
-      <button class="btn" data-act="go" data-to="hosts">主催者メニューへ</button>
-    </div>`
+    <p class="muted" style="text-align:center;margin-top:60px;font-size:.78rem"><a href="${esc(BASE)}#hosts" style="color:var(--sub)">主催者（新郎新婦）の方はこちら</a></p>`
   }];
 }
 
@@ -926,7 +924,11 @@ function guestSecs() {
   const sched = [...(w.schedule || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
   if (sched.length) secs.push({ k: 'gv-sched', html: `<div class="card"><h2>当日の進行</h2>${sched.map(x => `<div class="list-item"><b>${esc(x.time)}</b>　${esc(x.title)}${x.note ? `<div class="muted pre">${esc(x.note)}</div>` : ''}</div>`).join('')}</div>` });
   const notices = [...(w.notices || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  if (notices.length) secs.push({ k: 'gv-notices', html: `<div class="card"><h2>お知らせ</h2>${notices.map(x => `<div class="list-item"><b>${esc(x.title)}</b> <span class="muted">${esc(fmtDT(x.createdAt))}</span><div class="pre">${esc(x.body)}</div></div>`).join('')}</div>` });
+  if (me && me.status === 'attend') {
+    if (notices.length) secs.push({ k: 'gv-notices', html: `<div class="card"><h2>お知らせ</h2>${notices.map(x => `<div class="list-item"><b>${esc(x.title)}</b> <span class="muted">${esc(fmtDT(x.createdAt))}</span><div class="pre">${esc(x.body)}</div></div>`).join('')}</div>` });
+  } else if (!cancelled) {
+    secs.push({ k: 'gv-notices', html: `<div class="card"><h2>お知らせ</h2><p class="muted">出席とご回答いただくと、新郎新婦からのお知らせがここに届きます。</p></div>` });
+  }
   if (!cancelled) {
     if ((w.photos || []).length) secs.push({ k: 'gv-photos', html: `<div class="card"><h2>写真</h2>${photoGrid(w.photos, false)}</div>` });
     if ((w.nijikai || []).length) secs.push({ k: 'gv-niji', html: (w.nijikai || []).map(n => nijikaiGuestCard(w, n, me)).join('') });
