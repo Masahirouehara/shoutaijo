@@ -291,6 +291,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const randKey = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_CHARS[b % 32]).join('');
 const normCode = s => String(s || '').normalize('NFKC').replace(/[\s-]/g, '').toUpperCase();
+// 席次確認用の確認コード（回答ごとに発行する4桁の数字。ゲスト本人にのみ表示する）
+const genSeatCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
+const normSeatCode = s => String(s || '').normalize('NFKC').replace(/\D/g, '');
 const normName = s => String(s || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 const pad2 = n => String(n).padStart(2, '0');
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
@@ -373,7 +376,7 @@ const state = {
   mode: 'boot', loading: true, error: '', conn: 'ok',
   wedding: null, weddings: [], hostId: '', code: '', camKey: '',
   tab: 'guests', guestEdit: null, guestFilter: 'all', schedEdit: null, noticeEdit: null, nijiEdit: null, giftEdit: null,
-  joinError: '', lookupMsg: '', justCreated: ''
+  joinError: '', lookupMsg: '', justCreated: '', justAnswered: ''
 };
 let db = null, storage = null, unsubs = [];
 
@@ -699,8 +702,6 @@ function guestsTab(w, add) {
       </div><div class="row"><button class="btn sm" data-act="guestEdit" data-id="${esc(g.id)}">編集</button><button class="btn sm danger" data-act="delGuest" data-id="${esc(g.id)}">削除</button></div></div>
       ${comps ? `<div class="muted">同伴者: ${comps}</div>` : ''}
       ${g.allergy ? `<div><span class="badge b-decline">アレルギー等</span> <span class="pre">${esc(g.allergy)}</span></div>` : ''}
-      ${g.address ? `<div class="muted">住所: ${esc(g.address)}</div>` : ''}
-      ${g.email ? `<div class="muted">メール: ${esc(g.email)}</div>` : ''}
       ${g.message ? `<div class="pre" style="margin-top:4px">💌 ${esc(g.message)}</div>` : ''}
       <div class="muted" style="font-size:.78rem">回答 ${esc(fmtDT(g.answeredAt))}${g.updatedAt && g.updatedAt !== g.answeredAt ? ` ／ 更新 ${esc(fmtDT(g.updatedAt))}` : ''}${g.byHost ? ' ／ 主催者が登録' : ''}</div>
     </div>`;
@@ -716,7 +717,6 @@ function guestFormHtml(w, g, form, label) {
   g = g || {};
   const radio = (name, val, lab) => `<label><input type="radio" name="${name}" value="${val}" ${g[name] === val ? 'checked' : ''} required> ${lab}</label>`;
   const NEED = '<span class="tag need">必須</span>', OPT = '<span class="tag opt">任意</span>';
-  const guest = form === 'guestAnswer';
   return `<form data-form="${form}" data-id="${esc(g.id || '')}">
     <p class="muted" style="margin:4px 0 2px">${NEED} は必ずご入力ください。${OPT} の項目は空欄のままでも送信できます。</p>
     <div class="grid2">
@@ -728,9 +728,6 @@ function guestFormHtml(w, g, form, label) {
     <div class="f"><span class="lbl">同伴者（お子様を含む）${OPT}</span><div class="comps">${(g.companions || []).map(compRow).join('')}</div>
       <button type="button" class="btn sm" data-act="addComp">＋ 同伴者を追加</button></div>
     <label class="f"><span>アレルギー・食事制限（同伴者の分も）${OPT}</span><textarea name="allergy" maxlength="500" style="min-height:60px">${esc(g.allergy || '')}</textarea></label>
-    <label class="f"><span>ご住所${OPT}${guest ? '<span class="hint">新郎新婦からの郵送物（お礼状など）のために使います。</span>' : ''}</span><input name="address" maxlength="200" autocomplete="street-address" value="${esc(g.address || '')}"></label>
-    <label class="f"><span>メールアドレス${OPT}${guest ? '<span class="hint">別の端末で席次を確認するときの照合に使います。</span>' : ''}</span><input name="email" type="email" maxlength="120" autocomplete="email" value="${esc(g.email || '')}">
-      ${guest ? '<span class="hint">※ 未入力の場合、別の端末では席次を確認できません。</span>' : ''}</label>
     <label class="f"><span>新郎新婦へのメッセージ${OPT}</span><textarea name="message" maxlength="1000">${esc(g.message || '')}</textarea></label>
     <button class="btn primary">${label}</button>
   </form>`;
@@ -741,7 +738,7 @@ function readGuestForm(f) {
   const companions = names.map((n, i) => ({ name: n.slice(0, 40), relation: (rels[i] || '').slice(0, 20) })).filter(c => c.name).slice(0, 10);
   const g = {
     name: t('name').slice(0, 40), kana: t('kana').slice(0, 60), status: t('status'), side: t('side'), companions,
-    allergy: t('allergy').slice(0, 500), address: t('address').slice(0, 200), email: t('email').slice(0, 120), message: t('message').slice(0, 1000)
+    allergy: t('allergy').slice(0, 500), message: t('message').slice(0, 1000)
   };
   if (!g.name) { toast('お名前を入力してください', 'ng'); return null; }
   if (!STATUS[g.status]) { toast('ご出欠を選択してください', 'ng'); return null; }
@@ -935,7 +932,8 @@ function guestSecs() {
     secs.push({
       k: 'gv-answer', html: `<div class="card"><h2>ご出欠のご回答</h2>
       ${past ? '<p class="err">回答期限を過ぎています。ご変更がある場合は新郎新婦へ直接ご連絡いただけますと幸いです。</p>' : ''}
-      ${me ? `<div class="banner info">${esc(me.name)} 様のご回答（${esc(STATUS[me.status] || '')}）を承っています。内容を変更して送信すると更新されます。
+      ${me ? `<div class="banner info">${state.justAnswered === me.id ? '<b>ご回答を受け付けました。ありがとうございます。</b><br>' : ''}${esc(me.name)} 様のご回答（${esc(STATUS[me.status] || '')}）を承っています。内容を変更して送信すると更新されます。
+        ${me.seatCode ? `<div style="margin-top:8px">確認コード <span class="code">${esc(me.seatCode)}</span><span class="hint">別の端末で席を確認するときに使います。控えておいてください。</span></div>` : ''}
         <div style="margin-top:6px"><button class="btn sm ghost" data-act="forgetMe">別の方として回答する</button></div></div>` : ''}
       ${guestFormHtml(w, me, 'guestAnswer', me ? '回答を更新する' : '回答を送信する')}
       <p class="muted">※ 同じお名前で再度回答すると、前回の回答が更新されます。ご入力内容は他のゲストの画面には表示されません。</p></div>`
@@ -947,8 +945,8 @@ function guestSecs() {
         : t ? `<p>${esc(me.name)} 様のお席は</p><p class="serif" style="text-align:center"><span class="seat">${esc(t)}</span> テーブル</p><p class="muted">です。当日は会場の席次表もご確認ください。</p>`
         : '<p class="muted">お席は決まり次第こちらに表示されます。</p>';
     } else {
-      seat = `<p class="muted">ご回答いただいた端末でお席を確認できます。別の端末の場合は、ご回答時のお名前とメールアドレスを入力してください。</p>
-        <form data-form="seatLookup" class="row"><input name="name" placeholder="お名前" maxlength="40" required><input name="email" type="email" placeholder="メールアドレス" maxlength="120" required><button class="btn">確認する</button></form>
+      seat = `<p class="muted">ご回答いただいた端末でお席を確認できます。別の端末の場合は、ご回答時のお名前と、回答完了時に表示された確認コード（4桁の数字）を入力してください。</p>
+        <form data-form="seatLookup" class="row"><input name="name" placeholder="お名前" maxlength="40" required><input name="seatCode" inputmode="numeric" autocomplete="off" placeholder="確認コード（4桁）" maxlength="8" required><button class="btn">確認する</button></form>
         ${state.lookupMsg ? `<p class="err">${esc(state.lookupMsg)}</p>` : ''}`;
     }
     secs.push({ k: 'gv-seat', html: `<div class="card"><h2>あなたのお席</h2>${seat}</div>` });
@@ -1056,9 +1054,9 @@ const actions = {
   csv: () => {
     const w = state.wedding;
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const rows = [['お名前', 'ふりがな', '出欠', '区分', '人数', '同伴者', 'アレルギー・食事制限', '住所', 'メール', 'メッセージ', '席', '回答日時', '更新日時']];
+    const rows = [['お名前', 'ふりがな', '出欠', '区分', '人数', '同伴者', 'アレルギー・食事制限', 'メッセージ', '席', '回答日時', '更新日時']];
     (w.guests || []).forEach(g => rows.push([g.name, g.kana, STATUS_S[g.status], SIDE[g.side], people(g),
-      (g.companions || []).map(c => c.name + (c.relation ? `(${c.relation})` : '')).join(' / '), g.allergy, g.address, g.email, g.message,
+      (g.companions || []).map(c => c.name + (c.relation ? `(${c.relation})` : '')).join(' / '), g.allergy, g.message,
       seatOf(w, g.id), fmtDT(g.answeredAt), fmtDT(g.updatedAt)]));
     const csv = '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n');
     const a = document.createElement('a');
@@ -1131,7 +1129,7 @@ const actions = {
       nijikai: (d.nijikai || []).map(n => n.id === eid ? { ...n, responses: (n.responses || []).filter(r => r.id !== id) } : n)
     })), '削除しました');
   },
-  forgetMe: () => { LS.del('wa_guest_' + state.wedding.id); shown.html['gv-answer'] = null; render(); },
+  forgetMe: () => { LS.del('wa_guest_' + state.wedding.id); state.justAnswered = ''; shown.html['gv-answer'] = null; render(); },
   uploadPhotos: async b => {
     const sec = b.closest('section'), input = sec.querySelector('input[type=file]'), status = sec.querySelector('.up-status');
     const files = [...(input.files || [])], w = state.wedding;
@@ -1231,8 +1229,12 @@ const forms = {
         const guests = [...(d.guests || [])], now = Date.now();
         const idx = guests.findIndex(x => normName(x.name) === key); // 同姓同名の再回答は既存を更新
         if (idx >= 0 && guests[idx].id !== myId && guests[idx].id !== allowId) { needConfirm = guests[idx].id; return null; } // 送信直前に他の方が同名で回答した場合
-        if (idx >= 0) { guests[idx] = { ...guests[idx], ...g, updatedAt: now }; resultId = guests[idx].id; updated = true; }
-        else { guests.push({ id: newId, ...g, answeredAt: now, updatedAt: now }); resultId = newId; updated = false; }
+        if (idx >= 0) {
+          // この端末で回答した自分の回答の更新なら確認コードを引き継ぐ。同名の別回答を上書きした場合やコード未発行の場合は新しく発行する
+          const own = guests[idx].id === myId && guests[idx].seatCode;
+          guests[idx] = { ...guests[idx], ...g, seatCode: own ? guests[idx].seatCode : genSeatCode(), updatedAt: now };
+          resultId = guests[idx].id; updated = true;
+        } else { guests.push({ id: newId, ...g, seatCode: genSeatCode(), answeredAt: now, updatedAt: now }); resultId = newId; updated = false; }
         return { guests };
       });
       if (!needConfirm) break;
@@ -1240,14 +1242,17 @@ const forms = {
       allowId = needConfirm;
     }
     LS.set('wa_guest_' + w.id, resultId);
+    state.justAnswered = resultId;
     shown.html['gv-answer'] = null; render();
-    toast(updated ? 'ご回答を更新しました。ありがとうございます。' : 'ご回答を受け付けました。ありがとうございます。');
+    $app.querySelector('section[data-sec="gv-answer"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(updated ? 'ご回答を更新しました。確認コードを控えておいてください。' : 'ご回答を受け付けました。確認コードを控えておいてください。');
   }),
   seatLookup: f => {
     const v = formObj(f), w = state.wedding;
-    const g = (w.guests || []).find(x => normName(x.name) === normName(v.name) && x.email && x.email.toLowerCase() === (v.email || '').toLowerCase());
+    const code = normSeatCode(v.seatCode);
+    const g = code.length === 4 && (w.guests || []).find(x => normName(x.name) === normName(v.name) && x.seatCode && x.seatCode === code);
     if (g) { LS.set('wa_guest_' + w.id, g.id); state.lookupMsg = ''; }
-    else state.lookupMsg = 'ご回答が見つかりませんでした。お名前とメールアドレスをご確認ください。';
+    else state.lookupMsg = 'ご回答が見つかりませんでした。お名前と確認コードをご確認ください。';
     render();
   },
   nijiAnswer: f => act(async () => {
