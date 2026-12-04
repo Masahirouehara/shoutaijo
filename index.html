@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>結婚式の招待状</title>
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#3b3330;--sub:#8a7f78;--gold:#b08d57;--rose:#c4818a;--line:#e9e1d6;--ok:#4f8460;--ng:#b65a5a;--warn:#b98a26;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.7;font-size:15px}
+.serif,h1,.names{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
+main{max-width:880px;margin:0 auto;padding:14px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card.subtle{background:transparent}
+h1{font-weight:500;letter-spacing:.06em}
+h2{font-size:1.08rem;margin:0 0 10px;font-weight:600}
+h3{font-size:1rem;margin:14px 0 8px}
+a{color:#8a6a3a}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.4}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.danger{color:var(--ng);border-color:#e6c5c5}
+.btn.sm{padding:4px 11px;font-size:.82rem}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;width:100%}
+input[type=checkbox],input[type=radio]{width:auto}
+textarea{min-height:90px;resize:vertical}
+.f{display:block;margin:10px 0}
+.f>span,.lbl{display:block;font-size:.85rem;color:var(--sub);margin-bottom:3px}
+.req::after{content:" *";color:var(--rose)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1;min-width:150px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;background:#fff}
+.choices label:has(input:checked){border-color:var(--gold);background:#f8f1e6}
+.comp-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:6px 0}
+.muted{color:var(--sub);font-size:.88rem}
+.err{color:var(--ng)}
+.badge{display:inline-block;font-size:.74rem;padding:0 9px;border-radius:999px;border:1px solid currentColor;line-height:1.7;white-space:nowrap}
+.b-attend{color:var(--ok)}.b-decline{color:var(--ng)}.b-pending{color:var(--warn)}
+.b-cancel{color:#fff;background:var(--ng);border-color:var(--ng)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{white-space:nowrap}
+.tabs .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.6rem;line-height:1.3}
+.invite{background:#fffdf9;border:1px solid #e6d7bf;border-radius:6px;padding:40px 22px 32px;text-align:center;position:relative;box-shadow:0 8px 30px rgba(120,90,50,.08);margin:14px 0}
+.invite::before{content:"";position:absolute;inset:8px;border:1px solid #eadcc5;border-radius:3px;pointer-events:none}
+.invite-en{letter-spacing:.3em;color:var(--gold);font-size:.78rem;text-transform:uppercase}
+.names{font-size:1.75rem;margin:14px 0 0;line-height:1.4}
+.names .amp{color:var(--gold);margin:0 .45em}
+.pre{white-space:pre-wrap;word-break:break-word}
+.greeting{max-width:520px;margin:20px auto 0;text-align:left}
+.info-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;max-width:480px;margin:20px auto 0}
+.info-dl dt{color:var(--sub);white-space:nowrap}
+.info-dl dd{margin:0;word-break:break-word}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.photos figure{margin:0}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#eee}
+.photos figcaption{font-size:.74rem;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:4px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tbl{border:1px solid var(--line);border-radius:12px;padding:10px}
+.tbl h3{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
+.tbl ul{margin:6px 0 0;padding-left:1.1em}
+.list-item{border-bottom:1px solid var(--line);padding:10px 0}
+.list-item:last-child{border-bottom:0}
+.qr svg{width:220px;height:220px;display:block;background:#fff}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:.84rem;word-break:break-all;background:#f6f1ea;padding:8px 10px;border-radius:8px;margin:6px 0}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:1.6rem;letter-spacing:.2em}
+.banner{padding:12px 14px;border-radius:12px;margin:12px 0}
+.banner.ng{background:#f8e7e7;color:#7d3434}
+.banner.info{background:#f3ede3}
+.conn{position:sticky;top:0;z-index:20;text-align:center;padding:6px;font-size:.85rem;background:#fff3d6;color:#6b5418}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:50;max-width:92vw;font-size:.9rem;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.toast.ng{background:var(--ng);border-radius:14px}
+.loading{text-align:center;padding:70px 0;color:var(--sub)}
+.spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{text-align:center;padding:34px 0 4px}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--gold)}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.seat{font-size:2rem;color:var(--gold)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="conn" class="conn" hidden></div>
+<main id="app"><div class="loading"><div class="spinner"></div>読み込み中…</div></main>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+'use strict';
+
+/* ======================= Firebase 設定 ======================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDEIL9V3S8NjC6XILokeTtV8DgdevV8S4E",
+  authDomain: "shoutaijo.firebaseapp.com",
+  projectId: "shoutaijo",
+  storageBucket: "shoutaijo.firebasestorage.app",
+  messagingSenderId: "926493358637",
+  appId: "1:926493358637:web:e0b72c95579ffe4b9056a4a",
+  measurementId: "G-J4Z0CH4EQ4"
+};
+
+/* ======================= QR コード生成（外部通信なし） =======================
+   バイトモード / 誤り訂正レベル M / バージョン 1〜10（最大 213 バイト） */
+const QR = (() => {
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  const BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const rawModules = v => {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  };
+  const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC[v] * BLK[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const divisor = deg => {
+    const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+    for (let i = 0; i < deg; i++) {
+      for (let j = 0; j < deg; j++) { r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; }
+      root = mul(root, 0x02);
+    }
+    return r;
+  };
+  const remainder = (data, div) => {
+    const r = div.map(() => 0);
+    for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }
+    return r;
+  };
+  const MASKS = [
+    (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+  ];
+  function penalty(m, size) {
+    let p = 0;
+    const lines = [];
+    for (let a = 0; a < size; a++) {
+      let row = '', col = '';
+      for (let b = 0; b < size; b++) { row += m[a][b] ? '1' : '0'; col += m[b][a] ? '1' : '0'; }
+      lines.push(row, col);
+    }
+    for (const l of lines) {
+      for (const run of l.match(/0+|1+/g)) if (run.length >= 5) p += run.length - 2;
+      const padded = '0000' + l + '0000';
+      p += 40 * ((padded.match(/(?=00001011101)/g) || []).length + (padded.match(/(?=10111010000)/g) || []).length);
+    }
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+      const c = m[y][x];
+      if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3;
+    }
+    let dark = 0; m.forEach(r => r.forEach(c => { if (c) dark++; }));
+    const total = size * size;
+    p += Math.max(0, Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+    return p;
+  }
+  function matrix(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = 1;
+    for (; v <= 10; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dataCodewords(v) * 8) break;
+    if (v > 10) throw new Error('QR: テキストが長すぎます');
+    const cap = dataCodewords(v) * 8, bits = [];
+    const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    // 誤り訂正 + インターリーブ
+    const nb = BLK[v], el = ECC[v], raw = Math.floor(rawModules(v) / 8);
+    const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) {
+      const len = shortLen - el + (i < nShort ? 0 : 1);
+      const d = data.slice(k, k + len); k += len;
+      const e = remainder(d, div);
+      if (i < nShort) d.push(0);
+      blocks.push(d.concat(e));
+    }
+    const cw = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
+    // マトリクス
+    const size = v * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+        if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const al = [];
+    if (v > 1) {
+      const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2;
+      al.push(6);
+      for (let p = size - 7; al.length < n; p -= step) al.splice(1, 0, p);
+    }
+    const last = al.length - 1;
+    for (let i = 0; i < al.length; i++) for (let j = 0; j < al.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = (0 << 3) | mask; // ECC レベル M = 0b00
+      let r = d;
+      for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i));
+      set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (v >= 7) {
+      let r = v;
+      for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) {
+        const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3);
+        set(a, c, bit); set(c, a, bit);
+      }
+    }
+    let bitIdx = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!fn[y][x] && bitIdx < cw.length * 8) { mod[y][x] = ((cw[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1) === 1; bitIdx++; }
+      }
+    }
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x]; };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) {
+      applyMask(m); drawFormat(m);
+      const p = penalty(mod, size);
+      if (p < bestP) { bestP = p; best = m; }
+      applyMask(m);
+    }
+    applyMask(best); drawFormat(best);
+    return mod;
+  }
+  function svg(text) {
+    const m = matrix(text), size = m.length, q = 4;
+    let d = '';
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (m[y][x]) d += `M${x + q},${y + q}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size + q * 2} ${size + q * 2}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { matrix, svg };
+})();
+
+/* ======================= ユーティリティ ======================= */
+const MAX_PHOTO = 15 * 1024 * 1024;
+const BASE = location.origin + location.pathname;
+const params = new URLSearchParams(location.search);
+const $app = document.getElementById('app');
+const STATUS = { attend: 'ご出席', decline: 'ご欠席', pending: '未定' };
+const STATUS_S = { attend: '出席', decline: '欠席', pending: '未定' };
+const SIDE = { groom: '新郎側', bride: '新婦側' };
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 紛らわしい 0/O/1/I を除いた32文字
+const INFO_KEYS = ['groom', 'bride', 'date', 'ceremonyTime', 'receptionTime', 'venue', 'message', 'deadline'];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => { try { const x = new URL(String(u || '')); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (e) { return ''; } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const randKey = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => CODE_CHARS[b % 32]).join('');
+const normCode = s => String(s || '').normalize('NFKC').replace(/[\s-]/g, '').toUpperCase();
+const normName = s => String(s || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+const pad2 = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const ts = () => firebase.firestore.FieldValue.serverTimestamp();
+const people = g => 1 + (g.companions || []).length;
+const coupleName = w => `${w.groom?.name || '新郎'} & ${w.bride?.name || '新婦'}`;
+const inviteUrl = w => `${BASE}?join=${encodeURIComponent(w.inviteCode || '')}`;
+
+function fmtDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || '';
+  const [y, m, d] = s.split('-').map(Number);
+  return `${y}年${m}月${d}日（${'日月火水木金土'[new Date(y, m - 1, d).getDay()]}）`;
+}
+function fmtDT(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function userErr(msg) { const e = new Error(msg); e.userMessage = msg; return e; }
+function errMsg(e) {
+  if (!e) return 'エラーが発生しました';
+  if (e.userMessage) return e.userMessage;
+  const code = String(e.code || '');
+  if (code.includes('permission-denied') || code === 'storage/unauthorized') return 'アクセスが拒否されました（Firebase のセキュリティルール、またはファイル形式・サイズを確認してください）。';
+  if (code.includes('unavailable') || code === 'storage/retry-limit-exceeded') return 'サーバーに接続できません。通信環境を確認して、もう一度お試しください。';
+  if (code.includes('deadline-exceeded')) return '通信がタイムアウトしました。もう一度お試しください。';
+  if (code.includes('resource-exhausted')) return '利用上限に達したか、データが大きすぎます。';
+  if (code === 'storage/canceled') return 'アップロードが中止されました。';
+  if (code === 'storage/quota-exceeded') return 'ストレージの容量上限に達しました。';
+  return 'エラーが発生しました: ' + (e.message || code);
+}
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存不可 */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* noop */ } }
+};
+// 主催者キー: この端末（ブラウザ）で作成した結婚式を一覧するための識別子（認証ではない）
+let ownerKeyCache = null;
+function ownerKeys() {
+  if (ownerKeyCache) return ownerKeyCache;
+  let ks = LS.get('wa_owner_keys', null);
+  if (!Array.isArray(ks) || !ks.length) { ks = [randKey(16)]; LS.set('wa_owner_keys', ks); }
+  return (ownerKeyCache = ks);
+}
+function addOwnerKey(k) {
+  if (!/^[a-f0-9]{16,64}$/.test(k)) return;
+  const ks = ownerKeys();
+  if (!ks.includes(k)) { ks.push(k); LS.set('wa_owner_keys', ks); }
+}
+
+let toastTimer = null;
+function toast(msg, kind) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast' + (kind === 'ng' ? ' ng' : ''); t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, kind === 'ng' ? 6000 : 2800);
+}
+async function act(fn, okMsg) {
+  try { const r = await fn(); if (okMsg && r !== false) toast(okMsg); return r; }
+  catch (e) { console.error(e); toast(errMsg(e), 'ng'); return false; }
+}
+function formObj(f) {
+  const o = {};
+  for (const [k, v] of new FormData(f)) if (typeof v === 'string') o[k] = v.trim();
+  return o;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } finally { ta.remove(); }
+  }
+  toast('コピーしました');
+}
+
+/* ======================= 状態 ======================= */
+const state = {
+  mode: 'boot', loading: true, error: '', conn: 'ok',
+  wedding: null, weddings: [], hostId: '', code: '', camKey: '',
+  tab: 'guests', guestEdit: null, guestFilter: 'all', schedEdit: null, noticeEdit: null, nijiEdit: null, giftEdit: null,
+  joinError: '', lookupMsg: ''
+};
+let db = null, storage = null, unsubs = [];
+
+function stopSubs() { unsubs.forEach(u => { try { u(); } catch (e) { /* noop */ } }); unsubs = []; state.wedding = null; state.weddings = []; }
+function setConn(fromCache) { state.conn = fromCache ? 'cache' : 'ok'; updateConn(); }
+function updateConn() {
+  const el = document.getElementById('conn');
+  if (!navigator.onLine) { el.textContent = 'オフラインです。接続が戻ると自動で再同期します。'; el.hidden = false; }
+  else if (state.conn === 'cache') { el.textContent = 'サーバーと同期中です（表示が最新でない可能性があります）…'; el.hidden = false; }
+  else el.hidden = true;
+}
+
+/* ======================= Firestore 操作 ======================= */
+const wref = id => db.collection('weddings').doc(id);
+
+// 配列埋め込みの同時更新で回答が消えないよう、読み取り→更新はトランザクションで行う
+function mutate(id, fn) {
+  return db.runTransaction(async t => {
+    const s = await t.get(wref(id));
+    if (!s.exists) throw userErr('結婚式のデータが見つかりません（削除された可能性があります）。');
+    const upd = fn(s.data());
+    if (upd) t.update(wref(id), Object.assign({}, upd, { updatedAt: ts() }));
+  });
+}
+function upsertItem(field, id, item) {
+  const nid = uid();
+  return mutate(state.wedding.id, d => {
+    const arr = [...(d[field] || [])], now = Date.now();
+    if (id) {
+      const i = arr.findIndex(x => x.id === id);
+      if (i < 0) throw userErr('対象のデータが見つかりません（削除された可能性があります）。');
+      arr[i] = { ...arr[i], ...item, updatedAt: now };
+    } else arr.push({ id: nid, ...item, createdAt: now });
+    return { [field]: arr };
+  });
+}
+const removeItem = (field, id) => mutate(state.wedding.id, d => ({ [field]: (d[field] || []).filter(x => x.id !== id) }));
+
+async function uniqueCode() {
+  for (let i = 0; i < 8; i++) {
+    const c = genCode();
+    const q = await db.collection('weddings').where('inviteCode', '==', c).limit(1).get();
+    if (q.empty) return c;
+  }
+  throw userErr('招待コードの発行に失敗しました。もう一度お試しください。');
+}
+
+function watchWedding(id) {
+  const u = wref(id).onSnapshot({ includeMetadataChanges: true }, snap => {
+    if (!snap.exists) {
+      if (snap.metadata.fromCache) return; // サーバー応答待ち
+      state.loading = false; state.wedding = null;
+      state.error = '結婚式のデータが見つかりません（削除された可能性があります）。';
+    } else {
+      state.loading = false; state.error = '';
+      state.wedding = { id: snap.id, ...snap.data() };
+    }
+    setConn(snap.metadata.fromCache);
+    render();
+  }, err => { console.error(err); state.loading = false; state.error = errMsg(err); render(); });
+  unsubs.push(u);
+}
+
+/* ======================= ルーティング ======================= */
+function go(hash) { if (location.hash === '#' + hash) route(); else location.hash = hash; }
+
+function route() {
+  stopSubs();
+  state.error = ''; state.loading = true; state.guestEdit = state.schedEdit = state.noticeEdit = state.nijiEdit = state.giftEdit = null;
+  if (params.has('join')) return startGuest(params.get('join'));
+  if (params.has('camera')) return startCamera(params.get('camera'), params.get('k') || '');
+  if (params.has('host')) {
+    // 主催者用URL（別端末での管理用）: キーを取り込み、URLからキーを消す
+    const id = params.get('host'), k = params.get('k') || '';
+    addOwnerKey(k);
+    params.delete('host'); params.delete('k');
+    history.replaceState(null, '', BASE + '#host/' + encodeURIComponent(id));
+  }
+  const h = location.hash.replace(/^#/, '');
+  if (h === 'hosts') return startHostList();
+  if (h === 'new') { state.mode = 'hostNew'; state.loading = false; return render(); }
+  if (h.startsWith('host/')) return startHost(decodeURIComponent(h.slice(5)));
+  state.mode = 'top'; state.loading = false; render();
+}
+
+async function startGuest(raw) {
+  const code = normCode(raw);
+  state.mode = 'guest'; state.code = code; render();
+  if (!/^[A-Z0-9]{6}$/.test(code)) {
+    state.mode = 'top'; state.loading = false; state.joinError = '招待コードの形式が正しくありません（6文字）。'; return render();
+  }
+  try {
+    const q = await db.collection('weddings').where('inviteCode', '==', code).limit(1).get();
+    if (q.empty) {
+      state.mode = 'top'; state.loading = false;
+      state.joinError = `招待コード「${code}」の招待状が見つかりませんでした。`;
+      return render();
+    }
+    watchWedding(q.docs[0].id);
+  } catch (e) { console.error(e); state.loading = false; state.error = errMsg(e); render(); }
+}
+function startCamera(id, k) { state.mode = 'camera'; state.camKey = k; render(); watchWedding(id); }
+function startHost(id) {
+  if (state.hostId !== id) state.tab = 'guests';
+  state.hostId = id; state.mode = 'host'; render(); watchWedding(id);
+}
+function startHostList() {
+  state.mode = 'hostList'; render();
+  const u = db.collection('weddings').where('ownerKey', 'in', ownerKeys().slice(0, 30))
+    .onSnapshot({ includeMetadataChanges: true }, snap => {
+      state.weddings = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      state.loading = false; state.error = ''; setConn(snap.metadata.fromCache); render();
+    }, err => { console.error(err); state.loading = false; state.error = errMsg(err); render(); });
+  unsubs.push(u);
+}
+
+/* ======================= 描画（セクション単位で差分更新） =======================
+   onSnapshot のたびに全体を描き直すと入力中のフォームが消えるため、
+   変更のあったセクションだけを置き換え、入力中のセクションはフォーカスが外れるまで保留する */
+let shown = { keys: null, html: {} }, pendingRender = false;
+function isEditing(el) {
+  const a = document.activeElement;
+  if (!a || !el || !el.contains(a)) return false;
+  return a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(a.type));
+}
+function render() {
+  pendingRender = false;
+  const secs = buildSections();
+  const keys = secs.map(s => s.k).join('|');
+  if (keys !== shown.keys) {
+    if (isEditing($app)) { pendingRender = true; return; }
+    $app.innerHTML = secs.map(s => `<section data-sec="${s.k}">${s.html}</section>`).join('');
+    shown = { keys, html: Object.fromEntries(secs.map(s => [s.k, s.html])) };
+    return;
+  }
+  for (const s of secs) {
+    if (shown.html[s.k] === s.html) continue;
+    const el = $app.querySelector(`section[data-sec="${s.k}"]`);
+    if (!el) continue;
+    if (isEditing(el)) { pendingRender = true; continue; }
+    el.innerHTML = s.html; shown.html[s.k] = s.html;
+  }
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !isEditing($app)) render(); }, 0));
+
+function buildSections() {
+  if (state.mode === 'fatal') return [{ k: 'fatal', html: `<div class="banner ng">${esc(state.error)}</div>` }];
+  if (state.loading) return [{ k: 'loading', html: `<div class="loading"><div class="spinner"></div>読み込み中…</div>` }];
+  if (state.error) return [{ k: 'error', html: errorHtml(state.error) }];
+  switch (state.mode) {
+    case 'top': return topSecs();
+    case 'hostList': return hostListSecs();
+    case 'hostNew': return hostNewSecs();
+    case 'host': return hostSecs();
+    case 'guest': return guestSecs();
+    case 'camera': return cameraSecs();
+    default: return [];
+  }
+}
+function errorHtml(msg) {
+  return `<div class="card"><div class="banner ng">${esc(msg)}</div><div class="row"><button class="btn" data-act="reload">再読み込み</button><a class="btn ghost" href="${esc(BASE)}">トップへ</a></div></div>`;
+}
+
+/* ---------- トップ ---------- */
+function topSecs() {
+  document.title = '結婚式の招待状';
+  return [{
+    k: 'top', html: `
+    <div class="hero"><div class="invite-en">Wedding Invitation</div><h1>結婚式の招待状</h1></div>
+    <div class="card"><h2>ゲストの方</h2>
+      <p class="muted">招待状に記載の6文字の招待コードを入力してください（大文字・小文字は区別しません）。</p>
+      <form data-form="join" class="row"><input name="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: AB2CD3" required><button class="btn primary">招待状をひらく</button></form>
+      ${state.joinError ? `<p class="err">${esc(state.joinError)}</p>` : ''}
+    </div>
+    <div class="card subtle"><h2>主催者（新郎新婦）の方</h2>
+      <p class="muted">結婚式の作成・ゲスト管理・席次・写真などの管理はこちら。</p>
+      <button class="btn" data-act="go" data-to="hosts">主催者メニューへ</button>
+    </div>`
+  }];
+}
+
+/* ---------- 主催者: 一覧 / 新規作成 ---------- */
+function stats(guests) {
+  const z = () => ({ parties: 0, people: 0, groom: 0, bride: 0 });
+  const s = { attend: z(), decline: z(), pending: z(), parties: guests.length, allergy: 0 };
+  for (const g of guests) {
+    const b = s[g.status] || s.pending, n = people(g);
+    b.parties++; b.people += n;
+    if (g.side === 'groom') b.groom += n; else if (g.side === 'bride') b.bride += n;
+    if (g.status === 'attend' && (g.allergy || '').trim()) s.allergy++;
+  }
+  return s;
+}
+function hostListSecs() {
+  document.title = '主催者メニュー｜結婚式の招待状';
+  const items = state.weddings.map(w => {
+    const s = stats(w.guests || []);
+    return `<div class="list-item"><div class="topbar"><div>
+      <b class="serif" style="font-size:1.1rem">${esc(coupleName(w))}</b> ${w.status === 'cancelled' ? '<span class="badge b-cancel">中止</span>' : ''}
+      <div class="muted">${esc(fmtDate(w.date))}　${esc(w.venue?.name || '')}</div>
+      <div class="muted">招待コード ${esc(w.inviteCode)} ／ 回答 ${s.parties}組 ／ 出席 ${s.attend.people}名（同伴者込み）</div>
+    </div><button class="btn" data-act="go" data-to="host/${esc(encodeURIComponent(w.id))}">管理する</button></div></div>`;
+  }).join('');
+  return [
+    { k: 'hl-head', html: `<div class="topbar" style="margin-top:8px"><a class="btn sm ghost" href="${esc(BASE)}">← トップ</a><button class="btn primary" data-act="go" data-to="new">＋ 新しい結婚式を作成</button></div><h1 style="font-size:1.4rem">主催者メニュー</h1>` },
+    { k: 'hl-list', html: `<div class="card"><h2>結婚式の一覧</h2>${items || '<p class="muted">まだ結婚式がありません。「新しい結婚式を作成」から始めましょう。</p>'}
+      <p class="muted" style="margin-top:12px">※ この一覧には、このブラウザで作成した結婚式（または主催者用URLで開いた結婚式）が表示されます。別の端末で管理する場合は、各結婚式の「招待URL・QR」タブにある主催者用URLを開いてください。</p></div>` }
+  ];
+}
+function infoForm(w, form, label) {
+  const v = w || {}, g = v.groom || {}, b = v.bride || {}, vn = v.venue || {};
+  const inp = (name, lab, val, type, req, extra) => `<label class="f"><span class="${req ? 'req' : ''}">${lab}</span><input name="${name}" type="${type || 'text'}" value="${esc(val || '')}" ${req ? 'required' : ''} ${extra || ''}></label>`;
+  return `<form data-form="${form}">
+    <div class="grid2">
+      ${inp('groomName', '新郎 お名前', g.name, 'text', true, 'maxlength="40"')}${inp('groomKana', '新郎 ふりがな', g.kana, 'text', false, 'maxlength="60"')}
+      ${inp('brideName', '新婦 お名前', b.name, 'text', true, 'maxlength="40"')}${inp('brideKana', '新婦 ふりがな', b.kana, 'text', false, 'maxlength="60"')}
+      ${inp('date', '挙式日', v.date, 'date', true)}${inp('deadline', '回答期限', v.deadline, 'date')}
+      ${inp('ceremonyTime', '挙式 開始時刻', v.ceremonyTime, 'time')}${inp('receptionTime', '披露宴 開始時刻', v.receptionTime, 'time')}
+    </div>
+    ${inp('venueName', '会場名', vn.name, 'text', false, 'maxlength="80"')}
+    ${inp('venueAddress', '会場住所', vn.address, 'text', false, 'maxlength="200"')}
+    ${inp('venueUrl', '会場URL', vn.url, 'url', false, 'maxlength="500" placeholder="https://"')}
+    <label class="f"><span>ご挨拶文</span><textarea name="message" maxlength="2000" placeholder="謹啓　皆様にはお健やかにお過ごしのこととお慶び申し上げます…">${esc(v.message || '')}</textarea></label>
+    <button class="btn primary">${label}</button>
+  </form>`;
+}
+function readInfo(f) {
+  const v = formObj(f);
+  if (!v.groomName || !v.brideName || !v.date) { toast('新郎・新婦のお名前と挙式日は必須です', 'ng'); return null; }
+  if (v.venueUrl && !safeUrl(v.venueUrl)) { toast('会場URLは http:// または https:// で始まるURLを入力してください', 'ng'); return null; }
+  return {
+    groom: { name: v.groomName, kana: v.groomKana || '' }, bride: { name: v.brideName, kana: v.brideKana || '' },
+    date: v.date, ceremonyTime: v.ceremonyTime || '', receptionTime: v.receptionTime || '',
+    venue: { name: v.venueName || '', address: v.venueAddress || '', url: v.venueUrl || '' },
+    message: v.message || '', deadline: v.deadline || ''
+  };
+}
+function hostNewSecs() {
+  document.title = '結婚式を作成｜結婚式の招待状';
+  return [{ k: 'hn', html: `<div style="margin-top:8px"><button class="btn sm ghost" data-act="go" data-to="hosts">← 一覧へ</button></div>
+    <div class="card"><h2>新しい結婚式を作成</h2><p class="muted">作成すると6文字の招待コードが自動で発行されます。</p>${infoForm(null, 'createWedding', '作成して招待コードを発行')}</div>` }];
+}
+
+/* ---------- 主催者: 管理画面 ---------- */
+const TABS = [['guests', 'ゲスト・集計'], ['seating', '席次'], ['schedule', '進行'], ['notices', 'お知らせ'], ['photos', '写真'], ['nijikai', '二次会'], ['gifts', 'ご祝儀メモ'], ['info', '基本情報'], ['share', '招待URL・QR']];
+
+function hostSecs() {
+  const w = state.wedding;
+  if (!w) return [{ k: 'error', html: errorHtml('データを読み込めませんでした。') }];
+  if (!ownerKeys().includes(w.ownerKey)) {
+    return [{ k: 'error', html: errorHtml('このブラウザにはこの結婚式の管理権限がありません。作成した端末の「招待URL・QR」タブにある主催者用URLから開いてください。') }];
+  }
+  document.title = `管理: ${coupleName(w)}`;
+  const cancelled = w.status === 'cancelled';
+  const secs = [
+    { k: 'h-head', html: `<div class="topbar" style="margin-top:8px"><button class="btn sm ghost" data-act="go" data-to="hosts">← 一覧へ</button>
+      <div class="row"><button class="btn sm" data-act="dupWedding">複製</button><button class="btn sm" data-act="toggleCancel">${cancelled ? '中止を取り消す' : '中止にする'}</button><button class="btn sm danger" data-act="deleteWedding">削除</button></div></div>
+      <h1 style="font-size:1.45rem;margin:10px 0 0">${esc(coupleName(w))} ${cancelled ? '<span class="badge b-cancel">中止</span>' : ''}</h1>
+      <div class="muted">${esc(fmtDate(w.date))}　${esc(w.venue?.name || '')}　招待コード <b>${esc(w.inviteCode)}</b></div>
+      ${cancelled ? '<div class="banner ng">この結婚式は「中止」に設定されています。ゲストからの出欠回答・二次会回答・カメラマンのアップロードは受け付けません。</div>' : ''}` },
+    { k: 'h-tabs', html: `<nav class="tabs">${TABS.map(([k, l]) => `<button class="btn sm ${state.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>` }
+  ];
+  const t = state.tab, add = (k, html) => secs.push({ k: t + '-' + k, html });
+  if (t === 'guests') guestsTab(w, add);
+  else if (t === 'seating') seatingTab(w, add);
+  else if (t === 'schedule') scheduleTab(w, add);
+  else if (t === 'notices') noticesTab(w, add);
+  else if (t === 'photos') photosTab(w, add);
+  else if (t === 'nijikai') nijikaiTab(w, add);
+  else if (t === 'gifts') giftsTab(w, add);
+  else if (t === 'info') add('form', `<div class="card"><h2>基本情報</h2>${infoForm(w, 'saveInfo', '保存する')}</div>`);
+  else if (t === 'share') shareTab(w, add);
+  return secs;
+}
+
+const seatOf = (w, gid) => (w.seating || []).find(t => (t.guestIds || []).includes(gid))?.table || '';
+const badge = st => `<span class="badge b-${esc(st)}">${esc(STATUS_S[st] || '未定')}</span>`;
+
+function guestsTab(w, add) {
+  const guests = w.guests || [], s = stats(guests);
+  add('stats', `<div class="card"><h2>出欠の集計（同伴者を含む人数）</h2>
+    <div class="stats"><div class="stat"><span class="muted">出席</span><b>${s.attend.people}</b><span class="muted">名（${s.attend.parties}組）</span></div>
+      <div class="stat"><span class="muted">未定</span><b>${s.pending.people}</b><span class="muted">名（${s.pending.parties}組）</span></div>
+      <div class="stat"><span class="muted">欠席</span><b>${s.decline.people}</b><span class="muted">名（${s.decline.parties}組）</span></div></div>
+    <div class="scroll"><table><tr><th></th><th>新郎側</th><th>新婦側</th><th>合計</th><th>組数</th></tr>
+      ${['attend', 'pending', 'decline'].map(k => `<tr><th>${STATUS_S[k]}</th><td>${s[k].groom}名</td><td>${s[k].bride}名</td><td><b>${s[k].people}名</b></td><td>${s[k].parties}組</td></tr>`).join('')}
+    </table></div>
+    <p class="muted">回答 ${s.parties}組 ／ アレルギー・食事制限の記入がある出席者 ${s.allergy}組${w.deadline ? ` ／ 回答期限 ${esc(fmtDate(w.deadline))}` : ''}</p></div>`);
+
+  if (state.guestEdit) {
+    const g = state.guestEdit === 'new' ? null : guests.find(x => x.id === state.guestEdit);
+    add('edit', `<div class="card"><div class="topbar"><h2>${g ? 'ゲスト情報の編集' : 'ゲストを追加'}</h2><button class="btn sm ghost" data-act="guestEdit" data-id="">閉じる</button></div>
+      ${guestFormHtml(w, g, 'hostGuest', '保存する')}</div>`);
+  } else {
+    add('edit', `<div class="row"><button class="btn" data-act="guestEdit" data-id="new">＋ ゲストを手動で追加</button><button class="btn" data-act="csv">CSVダウンロード</button></div>`);
+  }
+
+  const f = state.guestFilter;
+  const list = guests.filter(g => f === 'all' || g.status === f || (f === 'allergy' && (g.allergy || '').trim()))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const rows = list.map(g => {
+    const comps = (g.companions || []).map(c => esc(c.name) + (c.relation ? `（${esc(c.relation)}）` : '')).join('、');
+    const seat = seatOf(w, g.id);
+    return `<div class="list-item"><div class="topbar"><div>
+        <b>${esc(g.name)}</b> <span class="muted">${esc(g.kana || '')}</span> ${badge(g.status)}
+        <span class="muted">${esc(SIDE[g.side] || '')}・${people(g)}名${seat ? `・${esc(seat)}テーブル` : ''}</span>
+      </div><div class="row"><button class="btn sm" data-act="guestEdit" data-id="${esc(g.id)}">編集</button><button class="btn sm danger" data-act="delGuest" data-id="${esc(g.id)}">削除</button></div></div>
+      ${comps ? `<div class="muted">同伴者: ${comps}</div>` : ''}
+      ${g.allergy ? `<div><span class="badge b-decline">アレルギー等</span> <span class="pre">${esc(g.allergy)}</span></div>` : ''}
+      ${g.address ? `<div class="muted">住所: ${esc(g.address)}</div>` : ''}
+      ${g.email ? `<div class="muted">メール: ${esc(g.email)}</div>` : ''}
+      ${g.message ? `<div class="pre" style="margin-top:4px">💌 ${esc(g.message)}</div>` : ''}
+      <div class="muted" style="font-size:.78rem">回答 ${esc(fmtDT(g.answeredAt))}${g.updatedAt && g.updatedAt !== g.answeredAt ? ` ／ 更新 ${esc(fmtDT(g.updatedAt))}` : ''}${g.byHost ? ' ／ 主催者が登録' : ''}</div>
+    </div>`;
+  }).join('');
+  const opt = (v, l) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`;
+  add('list', `<div class="card"><div class="topbar"><h2>ゲスト一覧（${list.length}組）</h2>
+    <select data-change="guestFilter" style="width:auto">${opt('all', 'すべて')}${opt('attend', '出席')}${opt('pending', '未定')}${opt('decline', '欠席')}${opt('allergy', 'アレルギー等あり')}</select></div>
+    ${rows || '<p class="muted">まだ回答はありません。「招待URL・QR」タブのURLをゲストに送りましょう。</p>'}</div>`);
+}
+
+const compRow = (c = {}) => `<div class="comp-row"><input name="compName" maxlength="40" placeholder="同伴者のお名前" value="${esc(c.name || '')}"><input name="compRel" maxlength="20" placeholder="続柄（例: 妻・長男）" value="${esc(c.relation || '')}"><button type="button" class="btn sm ghost" data-act="rmComp" aria-label="この同伴者を削除">✕</button></div>`;
+function guestFormHtml(w, g, form, label) {
+  g = g || {};
+  const radio = (name, val, lab) => `<label><input type="radio" name="${name}" value="${val}" ${g[name] === val ? 'checked' : ''} required> ${lab}</label>`;
+  return `<form data-form="${form}" data-id="${esc(g.id || '')}">
+    <div class="grid2">
+      <label class="f"><span class="req">お名前</span><input name="name" maxlength="40" required value="${esc(g.name || '')}" autocomplete="name"></label>
+      <label class="f"><span>ふりがな</span><input name="kana" maxlength="60" value="${esc(g.kana || '')}"></label>
+    </div>
+    <div class="f"><span class="lbl req">ご出欠</span><div class="choices">${radio('status', 'attend', 'ご出席')}${radio('status', 'decline', 'ご欠席')}${radio('status', 'pending', '未定')}</div></div>
+    <div class="f"><span class="lbl req">ゲスト区分</span><div class="choices">${radio('side', 'groom', `新郎（${esc(w.groom?.name || '')}）側`)}${radio('side', 'bride', `新婦（${esc(w.bride?.name || '')}）側`)}</div></div>
+    <div class="f"><span class="lbl">同伴者（お子様を含む）</span><div class="comps">${(g.companions || []).map(compRow).join('')}</div>
+      <button type="button" class="btn sm" data-act="addComp">＋ 同伴者を追加</button></div>
+    <label class="f"><span>アレルギー・食事制限（同伴者の分も）</span><textarea name="allergy" maxlength="500" style="min-height:60px">${esc(g.allergy || '')}</textarea></label>
+    <label class="f"><span>ご住所</span><input name="address" maxlength="200" autocomplete="street-address" value="${esc(g.address || '')}"></label>
+    <label class="f"><span>メールアドレス</span><input name="email" type="email" maxlength="120" autocomplete="email" value="${esc(g.email || '')}"></label>
+    <label class="f"><span>新郎新婦へのメッセージ</span><textarea name="message" maxlength="1000">${esc(g.message || '')}</textarea></label>
+    <button class="btn primary">${label}</button>
+  </form>`;
+}
+function readGuestForm(f) {
+  const fd = new FormData(f), t = k => String(fd.get(k) || '').trim();
+  const names = fd.getAll('compName').map(s => String(s).trim()), rels = fd.getAll('compRel').map(s => String(s).trim());
+  const companions = names.map((n, i) => ({ name: n.slice(0, 40), relation: (rels[i] || '').slice(0, 20) })).filter(c => c.name).slice(0, 10);
+  const g = {
+    name: t('name').slice(0, 40), kana: t('kana').slice(0, 60), status: t('status'), side: t('side'), companions,
+    allergy: t('allergy').slice(0, 500), address: t('address').slice(0, 200), email: t('email').slice(0, 120), message: t('message').slice(0, 1000)
+  };
+  if (!g.name) { toast('お名前を入力してください', 'ng'); return null; }
+  if (!STATUS[g.status]) { toast('ご出欠を選択してください', 'ng'); return null; }
+  if (!SIDE[g.side]) { toast('新郎側・新婦側を選択してください', 'ng'); return null; }
+  return g;
+}
+
+function seatingTab(w, add) {
+  const guests = w.guests || [], seating = w.seating || [];
+  const byId = Object.fromEntries(guests.map(g => [g.id, g]));
+  const cards = seating.map(t => {
+    const members = (t.guestIds || []).map(id => byId[id]).filter(Boolean);
+    const ppl = members.filter(g => g.status !== 'decline').reduce((a, g) => a + people(g), 0);
+    return `<div class="tbl"><h3><span class="serif">${esc(t.table)} テーブル</span><button class="btn sm ghost danger" data-act="removeTable" data-table="${esc(t.table)}">削除</button></h3>
+      <div class="muted">${members.length}組・${ppl}名</div>
+      <ul>${members.map(g => `<li>${esc(g.name)}${(g.companions || []).length ? ` <span class="muted">＋同伴${g.companions.length}名</span>` : ''}${g.status !== 'attend' ? ' ' + badge(g.status) : ''}</li>`).join('') || '<li class="muted">未配置</li>'}</ul></div>`;
+  }).join('');
+  add('tables', `<div class="card"><div class="topbar"><h2>テーブル</h2><button class="btn sm" data-act="addTable">＋ テーブルを追加</button></div>
+    ${cards ? `<div class="tables">${cards}</div>` : '<p class="muted">テーブルがありません。「テーブルを追加」で A, B, C… の順に追加されます。</p>'}</div>`);
+  const order = { attend: 0, pending: 1, decline: 2 };
+  const list = [...guests].sort((a, b) => (order[a.status] ?? 1) - (order[b.status] ?? 1) || String(a.kana || a.name).localeCompare(String(b.kana || b.name), 'ja'));
+  const rows = list.map(g => {
+    const cur = seatOf(w, g.id);
+    return `<tr><td>${esc(g.name)} <span class="muted">${people(g)}名</span></td><td>${badge(g.status)}</td><td class="muted">${esc(SIDE[g.side] || '')}</td>
+      <td><select data-change="assignSeat" data-id="${esc(g.id)}" style="min-width:110px"><option value="">未配置</option>${seating.map(t => `<option value="${esc(t.table)}" ${cur === t.table ? 'selected' : ''}>${esc(t.table)} テーブル</option>`).join('')}</select></td></tr>`;
+  }).join('');
+  add('assign', `<div class="card"><h2>ゲストの配置</h2><p class="muted">ゲストは自分の席（テーブル名）だけを招待状ページで確認できます。</p>
+    ${rows ? `<div class="scroll"><table><tr><th>お名前</th><th>出欠</th><th>区分</th><th>テーブル</th></tr>${rows}</table></div>` : '<p class="muted">ゲストの回答がまだありません。</p>'}</div>`);
+}
+function nextTableName(seating) {
+  const used = new Set(seating.map(t => t.table));
+  const name = i => (i >= 26 ? name(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26);
+  for (let i = 0; ; i++) if (!used.has(name(i))) return name(i);
+}
+
+function scheduleTab(w, add) {
+  const list = [...(w.schedule || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  const e = state.schedEdit ? list.find(x => x.id === state.schedEdit) : null;
+  add('list', `<div class="card"><h2>当日の進行</h2>${list.map(x => `<div class="list-item"><div class="topbar"><div><b>${esc(x.time)}</b>　${esc(x.title)}${x.note ? `<div class="muted pre">${esc(x.note)}</div>` : ''}</div>
+    <div class="row"><button class="btn sm" data-act="editItem" data-kind="schedEdit" data-id="${esc(x.id)}">編集</button><button class="btn sm danger" data-act="delItem" data-field="schedule" data-id="${esc(x.id)}">削除</button></div></div></div>`).join('') || '<p class="muted">進行はまだ登録されていません。</p>'}</div>`);
+  add('form', `<div class="card"><h2>${e ? '進行を編集' : '進行を追加'}</h2><form data-form="saveSched" data-id="${esc(e?.id || '')}">
+    <div class="grid2"><label class="f"><span class="req">時刻</span><input type="time" name="time" required value="${esc(e?.time || '')}"></label>
+    <label class="f"><span class="req">内容</span><input name="title" maxlength="80" required placeholder="例: 挙式" value="${esc(e?.title || '')}"></label></div>
+    <label class="f"><span>補足</span><textarea name="note" maxlength="500" style="min-height:60px">${esc(e?.note || '')}</textarea></label>
+    <div class="row"><button class="btn primary">${e ? '更新する' : '追加する'}</button>${e ? '<button type="button" class="btn ghost" data-act="editItem" data-kind="schedEdit" data-id="">キャンセル</button>' : ''}</div></form></div>`);
+}
+function noticesTab(w, add) {
+  const list = [...(w.notices || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const e = state.noticeEdit ? list.find(x => x.id === state.noticeEdit) : null;
+  add('form', `<div class="card"><h2>${e ? 'お知らせを編集' : 'お知らせを投稿'}</h2><p class="muted">投稿したお知らせはゲストの招待状ページにすぐ表示されます。</p><form data-form="saveNotice" data-id="${esc(e?.id || '')}">
+    <label class="f"><span class="req">タイトル</span><input name="title" maxlength="80" required value="${esc(e?.title || '')}"></label>
+    <label class="f"><span class="req">本文</span><textarea name="body" maxlength="2000" required>${esc(e?.body || '')}</textarea></label>
+    <div class="row"><button class="btn primary">${e ? '更新する' : '投稿する'}</button>${e ? '<button type="button" class="btn ghost" data-act="editItem" data-kind="noticeEdit" data-id="">キャンセル</button>' : ''}</div></form></div>`);
+  add('list', `<div class="card"><h2>お知らせ一覧</h2>${list.map(x => `<div class="list-item"><div class="topbar"><div><b>${esc(x.title)}</b> <span class="muted">${esc(fmtDT(x.createdAt))}</span></div>
+    <div class="row"><button class="btn sm" data-act="editItem" data-kind="noticeEdit" data-id="${esc(x.id)}">編集</button><button class="btn sm danger" data-act="delItem" data-field="notices" data-id="${esc(x.id)}">削除</button></div></div>
+    <div class="pre">${esc(x.body)}</div></div>`).join('') || '<p class="muted">お知らせはまだありません。</p>'}</div>`);
+}
+
+function uploadBox(by, disabled) {
+  if (disabled) return `<div class="card"><div class="banner ng">この結婚式は中止されているため、写真をアップロードできません。</div></div>`;
+  return `<div class="card"><h2>写真をアップロード</h2><p class="muted">画像ファイル（1枚15MBまで）を複数選択できます。</p>
+    <div class="row"><input type="file" accept="image/*" multiple style="flex:1;min-width:200px"><button class="btn primary" data-act="uploadPhotos" data-by="${by}">アップロード</button></div>
+    <div class="up-status muted" style="margin-top:8px"></div></div>`;
+}
+function photoGrid(photos, canDelete) {
+  const list = [...photos].sort((a, b) => (b.uploadedAt || 0) - (a.uploadedAt || 0));
+  if (!list.length) return '<p class="muted">写真はまだありません。</p>';
+  return `<div class="photos">${list.map(p => {
+    const url = safeUrl(p.url);
+    if (!url) return '';
+    return `<figure><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(url)}" alt="${esc(p.name || '写真')}" loading="lazy"></a>
+      ${canDelete ? `<figcaption><span>${p.by === 'camera' ? 'カメラマン' : '主催者'}</span><button class="btn sm ghost danger" data-act="delPhoto" data-id="${esc(p.id)}">削除</button></figcaption>` : ''}</figure>`;
+  }).join('')}</div>`;
+}
+function photosTab(w, add) {
+  add('up', uploadBox('host', false));
+  const photos = w.photos || [];
+  add('list', `<div class="card"><h2>写真（${photos.length}枚）</h2><p class="muted">ここにある写真はゲストの招待状ページで閲覧できます。</p>${photoGrid(photos, true)}</div>`);
+}
+
+function nijikaiInfoDl(n) {
+  const url = safeUrl(n.url);
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  return `<dl class="info-dl" style="margin:8px 0 0">
+    ${row('日時', esc([fmtDate(n.date), n.time ? n.time + '〜' : ''].filter(Boolean).join(' ')))}
+    ${row('会場', esc(n.venue))}${row('住所', n.address ? `${esc(n.address)} <a href="https://www.google.com/maps/search/?api=1&amp;query=${esc(encodeURIComponent(n.address))}" target="_blank" rel="noopener noreferrer">地図</a>` : '')}
+    ${row('URL', url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : '')}
+    ${row('会費', esc(n.fee))}${row('回答期限', esc(fmtDate(n.deadline)))}
+  </dl>${n.note ? `<p class="pre">${esc(n.note)}</p>` : ''}`;
+}
+function nijikaiTab(w, add) {
+  const list = w.nijikai || [];
+  if (state.nijiEdit) {
+    const n = state.nijiEdit === 'new' ? {} : (list.find(x => x.id === state.nijiEdit) || {});
+    const inp = (name, lab, type, extra) => `<label class="f"><span>${lab}</span><input name="${name}" type="${type || 'text'}" value="${esc(n[name] || '')}" ${extra || ''}></label>`;
+    add('form', `<div class="card"><h2>${n.id ? '二次会を編集' : '二次会を追加'}</h2><form data-form="saveNiji" data-id="${esc(n.id || '')}">
+      <label class="f"><span class="req">タイトル</span><input name="title" maxlength="60" required value="${esc(n.title || '二次会')}"></label>
+      <div class="grid2">${inp('date', '日付', 'date')}${inp('time', '開始時刻', 'time')}${inp('venue', '会場名', 'text', 'maxlength="80"')}${inp('deadline', '回答期限', 'date')}</div>
+      ${inp('address', '会場住所', 'text', 'maxlength="200"')}${inp('url', '会場URL', 'url', 'maxlength="500" placeholder="https://"')}
+      ${inp('fee', '会費（案内として表示のみ）', 'text', 'maxlength="100" placeholder="例: 男性 7,000円／女性 6,000円（当日受付にて）"')}
+      <label class="f"><span>ご案内</span><textarea name="note" maxlength="1500">${esc(n.note || '')}</textarea></label>
+      <p class="muted">※ 会費は案内文として表示するだけです。アプリ内での支払い・決済機能はありません。</p>
+      <div class="row"><button class="btn primary">保存する</button><button type="button" class="btn ghost" data-act="editItem" data-kind="nijiEdit" data-id="">キャンセル</button></div></form></div>`);
+  } else {
+    add('form', `<div class="row"><button class="btn" data-act="editItem" data-kind="nijiEdit" data-id="new">＋ 二次会を追加</button></div>`);
+  }
+  add('list', list.map(n => {
+    const rs = n.responses || [];
+    const sum = st => rs.filter(r => r.status === st).reduce((a, r) => a + (Number(r.count) || 1), 0);
+    const cnt = st => rs.filter(r => r.status === st).length;
+    return `<div class="card"><div class="topbar"><h2 class="serif">${esc(n.title || '二次会')}</h2><div class="row"><button class="btn sm" data-act="editItem" data-kind="nijiEdit" data-id="${esc(n.id)}">編集</button><button class="btn sm danger" data-act="delItem" data-field="nijikai" data-id="${esc(n.id)}">削除</button></div></div>
+      ${nijikaiInfoDl(n)}
+      <div class="stats" style="margin-top:12px"><div class="stat"><span class="muted">出席</span><b>${sum('attend')}</b><span class="muted">名（${cnt('attend')}件）</span></div>
+        <div class="stat"><span class="muted">未定</span><b>${sum('pending')}</b><span class="muted">名（${cnt('pending')}件）</span></div>
+        <div class="stat"><span class="muted">欠席</span><b>${cnt('decline')}</b><span class="muted">件</span></div></div>
+      ${rs.length ? `<div class="scroll"><table><tr><th>お名前</th><th>出欠</th><th>人数</th><th>メッセージ</th><th></th></tr>${rs.map(r => `<tr><td>${esc(r.name)}</td><td>${badge(r.status)}</td><td>${r.status === 'decline' ? '-' : (Number(r.count) || 1) + '名'}</td><td class="pre">${esc(r.message || '')}</td>
+        <td><button class="btn sm ghost danger" data-act="delNijiResp" data-eid="${esc(n.id)}" data-id="${esc(r.id)}">削除</button></td></tr>`).join('')}</table></div>` : '<p class="muted">まだ回答はありません。</p>'}</div>`;
+  }).join('') || '<div class="card"><p class="muted">二次会は登録されていません。登録するとゲストの招待状ページに案内と出欠フォームが表示されます。</p></div>');
+}
+
+function giftsTab(w, add) {
+  const list = [...(w.gifts || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const e = state.giftEdit ? list.find(x => x.id === state.giftEdit) : null;
+  const total = list.reduce((a, g) => a + (Number(g.amount) || 0), 0);
+  add('form', `<div class="card"><h2>${e ? 'ご祝儀メモを編集' : 'ご祝儀メモを追加'}</h2>
+    <p class="muted">主催者用の記録メモです（ゲストには表示されません）。送金・決済の機能はありません。</p>
+    <form data-form="saveGift" data-id="${esc(e?.id || '')}">
+      <datalist id="guestNames">${(w.guests || []).map(g => `<option value="${esc(g.name)}">`).join('')}</datalist>
+      <div class="grid2"><label class="f"><span class="req">お名前</span><input name="name" list="guestNames" maxlength="60" required value="${esc(e?.name || '')}"></label>
+      <label class="f"><span>金額（円・任意）</span><input name="amount" type="number" min="0" step="1" value="${esc(e?.amount ?? '')}"></label></div>
+      <label class="f"><span>メモ（品物・内祝いの内容など）</span><input name="note" maxlength="200" value="${esc(e?.note || '')}"></label>
+      <label class="row" style="margin:8px 0"><input type="checkbox" name="returned" value="1" ${e?.returned ? 'checked' : ''}> 内祝い（お返し）済み</label>
+      <div class="row"><button class="btn primary">${e ? '更新する' : '追加する'}</button>${e ? '<button type="button" class="btn ghost" data-act="editItem" data-kind="giftEdit" data-id="">キャンセル</button>' : ''}</div>
+    </form></div>`);
+  add('list', `<div class="card"><h2>記録（${list.length}件・合計 ${total.toLocaleString('ja-JP')}円）</h2>
+    ${list.length ? `<div class="scroll"><table><tr><th>お名前</th><th>金額</th><th>メモ</th><th>お返し</th><th></th></tr>${list.map(g => `<tr><td>${esc(g.name)}</td><td>${g.amount !== '' && g.amount != null ? esc(Number(g.amount).toLocaleString('ja-JP')) + '円' : '-'}</td><td>${esc(g.note || '')}</td>
+      <td><input type="checkbox" data-change="toggleReturned" data-id="${esc(g.id)}" ${g.returned ? 'checked' : ''} aria-label="お返し済み"></td>
+      <td class="row"><button class="btn sm" data-act="editItem" data-kind="giftEdit" data-id="${esc(g.id)}">編集</button><button class="btn sm danger" data-act="delItem" data-field="gifts" data-id="${esc(g.id)}">削除</button></td></tr>`).join('')}</table></div>` : '<p class="muted">記録はまだありません。</p>'}</div>`);
+}
+
+function shareTab(w, add) {
+  const inv = inviteUrl(w);
+  const cam = `${BASE}?camera=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.cameraKey || '')}`;
+  const host = `${BASE}?host=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.ownerKey || '')}`;
+  let qr;
+  try { const svg = QR.svg(inv); qr = `<div class="qr">${svg}</div><a class="btn sm" download="invite-qr-${esc(w.inviteCode)}.svg" href="data:image/svg+xml;charset=utf-8,${esc(encodeURIComponent(svg))}">QRコードを保存（SVG）</a>`; }
+  catch (e) { qr = `<p class="err">QRコードを生成できませんでした: ${esc(e.message)}</p>`; }
+  const fileNote = location.protocol === 'file:' ? '<div class="banner ng">ファイルを直接開いているため、このURLは他の端末では開けません。GitHub Pages 等で公開したURLから管理画面を開いてください。</div>' : '';
+  add('invite', `<div class="card"><h2>ゲスト用 招待URL・QRコード</h2>${fileNote}
+    <div>招待コード <span class="code">${esc(w.inviteCode)}</span></div>
+    <div class="url">${esc(inv)}</div>
+    <div class="row"><button class="btn sm" data-act="copy" data-text="${esc(inv)}">URLをコピー</button><a class="btn sm" href="${esc(inv)}" target="_blank" rel="noopener">ゲスト画面をプレビュー</a><button class="btn sm danger" data-act="reissueCode">招待コードを再発行</button></div>
+    <div style="margin-top:14px">${qr}</div>
+    <p class="muted">ゲストは招待URL（QRコード）を開くか、トップ画面で招待コードを入力して招待状を表示します。再発行すると以前のURL・QRコードは使えなくなります。</p></div>`);
+  add('camera', `<div class="card"><h2>カメラマン用アップロードURL</h2><div class="url">${esc(cam)}</div>
+    <div class="row"><button class="btn sm" data-act="copy" data-text="${esc(cam)}">URLをコピー</button><button class="btn sm danger" data-act="reissueCamera">URLを再発行</button></div>
+    <p class="muted">写真のアップロード専用画面です。カメラマンの方にだけお渡しください。</p></div>`);
+  add('host', `<div class="card"><h2>主催者用URL（別の端末で管理する場合）</h2><div class="url">${esc(host)}</div>
+    <div class="row"><button class="btn sm" data-act="copy" data-text="${esc(host)}">URLをコピー</button></div>
+    <p class="muted">このURLを開いた端末でも、この結婚式を管理できるようになります。ゲストには共有しないでください。<br>※ 試作版のため、ログインによる本人確認は行っていません。</p></div>`);
+}
+
+/* ---------- ゲスト専用ビュー ---------- */
+function guestSecs() {
+  const w = state.wedding;
+  if (!w) return [{ k: 'error', html: errorHtml('招待状を読み込めませんでした。') }];
+  if (normCode(w.inviteCode) !== state.code) {
+    return [{ k: 'error', html: errorHtml('この招待コードは無効になりました。新郎新婦に最新の招待URLをお問い合わせください。') }];
+  }
+  document.title = `${coupleName(w)} 結婚式のご案内`;
+  const cancelled = w.status === 'cancelled';
+  const me = (w.guests || []).find(g => g.id === LS.get('wa_guest_' + w.id, ''));
+  const vurl = safeUrl(w.venue?.url);
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const secs = [{
+    k: 'gv-card', html: `${cancelled ? '<div class="banner ng">この結婚式は中止となりました。出欠のご回答は受け付けておりません。</div>' : ''}
+    <div class="invite"><div class="invite-en">Wedding Invitation</div>
+      <div class="names"><span>${esc(w.groom?.name)}</span><span class="amp">&amp;</span><span>${esc(w.bride?.name)}</span></div>
+      ${(w.groom?.kana || w.bride?.kana) ? `<div class="muted">${esc(w.groom?.kana || '')}　・　${esc(w.bride?.kana || '')}</div>` : ''}
+      ${w.message ? `<p class="greeting pre">${esc(w.message)}</p>` : ''}
+      <dl class="info-dl">
+        ${row('日付', esc(fmtDate(w.date)))}${row('挙式', esc(w.ceremonyTime ? w.ceremonyTime + '〜' : ''))}${row('披露宴', esc(w.receptionTime ? w.receptionTime + '〜' : ''))}
+        ${row('会場', esc(w.venue?.name))}
+        ${row('住所', w.venue?.address ? `${esc(w.venue.address)} <a href="https://www.google.com/maps/search/?api=1&amp;query=${esc(encodeURIComponent(w.venue.address))}" target="_blank" rel="noopener noreferrer">地図</a>` : '')}
+        ${row('会場URL', vurl ? `<a href="${esc(vurl)}" target="_blank" rel="noopener noreferrer">会場のサイトを見る</a>` : '')}
+        ${row('回答期限', esc(fmtDate(w.deadline)))}
+      </dl></div>`
+  }];
+  if (!cancelled) {
+    const past = w.deadline && todayStr() > w.deadline;
+    secs.push({
+      k: 'gv-answer', html: `<div class="card"><h2>ご出欠のご回答</h2>
+      ${past ? '<p class="err">回答期限を過ぎています。ご変更がある場合は新郎新婦へ直接ご連絡いただけますと幸いです。</p>' : ''}
+      ${me ? `<div class="banner info">${esc(me.name)} 様のご回答（${esc(STATUS[me.status] || '')}）を承っています。内容を変更して送信すると更新されます。
+        <div style="margin-top:6px"><button class="btn sm ghost" data-act="forgetMe">別の方として回答する</button></div></div>` : ''}
+      ${guestFormHtml(w, me, 'guestAnswer', me ? '回答を更新する' : '回答を送信する')}
+      <p class="muted">※ 同じお名前で再度回答すると、前回の回答が更新されます。ご入力内容は他のゲストの画面には表示されません。</p></div>`
+    });
+    let seat;
+    if (me) {
+      const t = seatOf(w, me.id);
+      seat = me.status === 'decline' ? `<p>${esc(me.name)} 様はご欠席で承っております。</p>`
+        : t ? `<p>${esc(me.name)} 様のお席は</p><p class="serif" style="text-align:center"><span class="seat">${esc(t)}</span> テーブル</p><p class="muted">です。当日は会場の席次表もご確認ください。</p>`
+        : '<p class="muted">お席は決まり次第こちらに表示されます。</p>';
+    } else {
+      seat = `<p class="muted">ご回答いただいた端末でお席を確認できます。別の端末の場合は、ご回答時のお名前とメールアドレスを入力してください。</p>
+        <form data-form="seatLookup" class="row"><input name="name" placeholder="お名前" maxlength="40" required><input name="email" type="email" placeholder="メールアドレス" maxlength="120" required><button class="btn">確認する</button></form>
+        ${state.lookupMsg ? `<p class="err">${esc(state.lookupMsg)}</p>` : ''}`;
+    }
+    secs.push({ k: 'gv-seat', html: `<div class="card"><h2>あなたのお席</h2>${seat}</div>` });
+  }
+  const sched = [...(w.schedule || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  if (sched.length) secs.push({ k: 'gv-sched', html: `<div class="card"><h2>当日の進行</h2>${sched.map(x => `<div class="list-item"><b>${esc(x.time)}</b>　${esc(x.title)}${x.note ? `<div class="muted pre">${esc(x.note)}</div>` : ''}</div>`).join('')}</div>` });
+  const notices = [...(w.notices || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (notices.length) secs.push({ k: 'gv-notices', html: `<div class="card"><h2>お知らせ</h2>${notices.map(x => `<div class="list-item"><b>${esc(x.title)}</b> <span class="muted">${esc(fmtDT(x.createdAt))}</span><div class="pre">${esc(x.body)}</div></div>`).join('')}</div>` });
+  if (!cancelled) {
+    if ((w.photos || []).length) secs.push({ k: 'gv-photos', html: `<div class="card"><h2>写真</h2>${photoGrid(w.photos, false)}</div>` });
+    if ((w.nijikai || []).length) secs.push({ k: 'gv-niji', html: (w.nijikai || []).map(n => nijikaiGuestCard(w, n, me)).join('') });
+  }
+  secs.push({ k: 'gv-foot', html: `<p class="muted" style="text-align:center;margin-top:30px"><a href="${esc(BASE)}">別の招待コードを入力する</a></p>` });
+  return secs;
+}
+function nijikaiGuestCard(w, n, me) {
+  const r = (n.responses || []).find(x => x.id === LS.get(`wa_niji_${w.id}_${n.id}`, ''));
+  const st = r?.status || '';
+  const radio = (v, l) => `<label><input type="radio" name="status" value="${v}" ${st === v ? 'checked' : ''} required> ${l}</label>`;
+  return `<div class="card"><h2 class="serif">${esc(n.title || '二次会')}のご案内</h2>${nijikaiInfoDl(n)}
+    <p class="muted">※ 会費はご案内のみです。このページでのお支払いはありません。</p>
+    <h3>二次会のご出欠</h3>
+    ${r ? `<div class="banner info">${esc(r.name)} 様のご回答（${esc(STATUS[r.status] || '')}）を承っています。再送信すると更新されます。</div>` : ''}
+    <form data-form="nijiAnswer" data-eid="${esc(n.id)}">
+      <label class="f"><span class="req">お名前</span><input name="name" maxlength="40" required value="${esc(r?.name || me?.name || '')}"></label>
+      <div class="f"><span class="lbl req">ご出欠</span><div class="choices">${radio('attend', 'ご出席')}${radio('decline', 'ご欠席')}${radio('pending', '未定')}</div></div>
+      <label class="f"><span>人数（ご本人を含む）</span><input name="count" type="number" min="1" max="10" value="${esc(r?.count || 1)}" style="max-width:120px"></label>
+      <label class="f"><span>メッセージ</span><textarea name="message" maxlength="500" style="min-height:60px">${esc(r?.message || '')}</textarea></label>
+      <button class="btn primary">${r ? '回答を更新する' : '回答を送信する'}</button>
+    </form></div>`;
+}
+
+/* ---------- カメラマン用アップロード画面 ---------- */
+function cameraSecs() {
+  const w = state.wedding;
+  if (!w) return [{ k: 'error', html: errorHtml('データを読み込めませんでした。') }];
+  if (!w.cameraKey || state.camKey !== w.cameraKey) {
+    return [{ k: 'error', html: errorHtml('このアップロード用URLは無効です。主催者に最新のURLをお問い合わせください。') }];
+  }
+  document.title = `写真アップロード: ${coupleName(w)}`;
+  const photos = w.photos || [];
+  return [
+    { k: 'c-head', html: `<div class="hero"><div class="invite-en">Photographer Upload</div><h1 style="font-size:1.4rem">${esc(coupleName(w))}</h1><div class="muted">${esc(fmtDate(w.date))}　${esc(w.venue?.name || '')}</div></div>` },
+    { k: 'c-up', html: uploadBox('camera', w.status === 'cancelled') },
+    { k: 'c-count', html: `<p class="muted" style="text-align:center">この画面からのアップロード: ${photos.filter(p => p.by === 'camera').length}枚（全体 ${photos.length}枚）<br>アップロードした写真はゲストの招待状ページに表示されます。</p>` }
+  ];
+}
+
+/* ======================= 写真アップロード ======================= */
+function uploadOne(wid, file, by, onProgress) {
+  const ext = ((file.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'jpg').toLowerCase();
+  const path = `weddings/${wid}/photos/${Date.now()}_${uid()}.${ext}`;
+  const ref = storage.ref(path);
+  return new Promise((resolve, reject) => {
+    const task = ref.put(file, { contentType: file.type });
+    task.on('state_changed', s => onProgress(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0), reject, async () => {
+      try {
+        const url = await ref.getDownloadURL();
+        const pid = uid();
+        await mutate(wid, d => {
+          if (by === 'camera' && d.status === 'cancelled') throw userErr('この結婚式は中止されています。');
+          return { photos: [...(d.photos || []), { id: pid, url, path, name: file.name.slice(0, 100), by, uploadedAt: Date.now() }] };
+        });
+        resolve();
+      } catch (e) { ref.delete().catch(() => {}); reject(e); }
+    });
+  });
+}
+
+/* ======================= アクション ======================= */
+const actions = {
+  reload: () => location.reload(),
+  go: b => go(b.dataset.to),
+  tab: b => { state.tab = b.dataset.tab; state.guestEdit = state.schedEdit = state.noticeEdit = state.nijiEdit = state.giftEdit = null; render(); window.scrollTo({ top: 0 }); },
+  copy: b => copyText(b.dataset.text),
+  addComp: b => {
+    const box = b.closest('form').querySelector('.comps');
+    if (box.children.length >= 10) return toast('同伴者は10名までです', 'ng');
+    box.insertAdjacentHTML('beforeend', compRow());
+    box.lastElementChild.querySelector('input').focus();
+  },
+  rmComp: b => b.closest('.comp-row').remove(),
+  guestEdit: b => { state.guestEdit = b.dataset.id || null; render(); if (state.guestEdit) $app.querySelector('section[data-sec="guests-edit"]')?.scrollIntoView({ behavior: 'smooth' }); },
+  editItem: b => {
+    state[b.dataset.kind] = b.dataset.id || null; render();
+    if (b.dataset.id) $app.querySelector('form[data-form]')?.closest('section')?.scrollIntoView({ behavior: 'smooth' });
+  },
+  delItem: b => {
+    if (!confirm('削除しますか？')) return;
+    act(() => removeItem(b.dataset.field, b.dataset.id), '削除しました');
+  },
+  delGuest: b => {
+    const g = (state.wedding.guests || []).find(x => x.id === b.dataset.id);
+    if (!g || !confirm(`${g.name} 様の回答を削除しますか？（席次からも外れます）`)) return;
+    act(() => mutate(state.wedding.id, d => ({
+      guests: (d.guests || []).filter(x => x.id !== g.id),
+      seating: (d.seating || []).map(t => ({ ...t, guestIds: (t.guestIds || []).filter(id => id !== g.id) }))
+    })), '削除しました');
+  },
+  csv: () => {
+    const w = state.wedding;
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const rows = [['お名前', 'ふりがな', '出欠', '区分', '人数', '同伴者', 'アレルギー・食事制限', '住所', 'メール', 'メッセージ', '席', '回答日時', '更新日時']];
+    (w.guests || []).forEach(g => rows.push([g.name, g.kana, STATUS_S[g.status], SIDE[g.side], people(g),
+      (g.companions || []).map(c => c.name + (c.relation ? `(${c.relation})` : '')).join(' / '), g.allergy, g.address, g.email, g.message,
+      seatOf(w, g.id), fmtDT(g.answeredAt), fmtDT(g.updatedAt)]));
+    const csv = '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `guests_${w.date || 'wedding'}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  addTable: () => act(() => mutate(state.wedding.id, d => {
+    const seating = [...(d.seating || [])];
+    seating.push({ table: nextTableName(seating), guestIds: [] });
+    return { seating };
+  })),
+  removeTable: b => {
+    const name = b.dataset.table;
+    if (!confirm(`${name} テーブルを削除しますか？（配置されたゲストは未配置に戻ります）`)) return;
+    act(() => mutate(state.wedding.id, d => ({ seating: (d.seating || []).filter(t => t.table !== name) })), '削除しました');
+  },
+  dupWedding: () => act(async () => {
+    const w = state.wedding;
+    if (!confirm('この結婚式の基本情報・進行・席次のテーブル構成・二次会の案内を複製します。\n（ゲストの回答・写真・お知らせ・ご祝儀メモは複製しません）')) return false;
+    const copy = {};
+    INFO_KEYS.forEach(k => { if (w[k] !== undefined) copy[k] = w[k]; });
+    Object.assign(copy, {
+      inviteCode: await uniqueCode(), ownerKey: w.ownerKey, cameraKey: randKey(12), status: 'active',
+      guests: [], notices: [], gifts: [], photos: [],
+      schedule: (w.schedule || []).map(x => ({ ...x, id: uid() })),
+      seating: (w.seating || []).map(t => ({ table: t.table, guestIds: [] })),
+      nijikai: (w.nijikai || []).map(n => ({ ...n, id: uid(), responses: [] })),
+      createdAt: ts(), updatedAt: ts()
+    });
+    const ref = await db.collection('weddings').add(copy);
+    state.tab = 'info'; state.hostId = ref.id; go('host/' + encodeURIComponent(ref.id));
+  }, '複製しました（新しい招待コードを発行しました）'),
+  toggleCancel: () => {
+    const w = state.wedding, cancel = w.status !== 'cancelled';
+    if (!confirm(cancel ? 'この結婚式を「中止」にしますか？\nゲストの出欠回答は受け付けなくなり、招待状に中止のお知らせが表示されます。' : '中止を取り消して、回答の受付を再開しますか？')) return;
+    act(() => wref(w.id).update({ status: cancel ? 'cancelled' : 'active', updatedAt: ts() }), cancel ? '中止にしました' : '受付を再開しました');
+  },
+  deleteWedding: () => {
+    const w = state.wedding;
+    if (prompt(`「${coupleName(w)}」の結婚式を完全に削除します。ゲストの回答・写真もすべて削除され、元に戻せません。\n確認のため「削除」と入力してください。`) !== '削除') return;
+    act(async () => {
+      stopSubs();
+      await Promise.allSettled((w.photos || []).filter(p => p.path).map(p => storage.ref(p.path).delete()));
+      await wref(w.id).delete();
+      go('hosts');
+    }, '削除しました').then(r => { if (r === false) go('host/' + encodeURIComponent(w.id)); });
+  },
+  reissueCode: () => {
+    if (!confirm('招待コードを再発行しますか？\n以前の招待URL・QRコードは使えなくなります。')) return;
+    act(async () => { const code = await uniqueCode(); await wref(state.wedding.id).update({ inviteCode: code, updatedAt: ts() }); }, '招待コードを再発行しました');
+  },
+  reissueCamera: () => {
+    if (!confirm('カメラマン用URLを再発行しますか？\n以前のURLは使えなくなります。')) return;
+    act(() => wref(state.wedding.id).update({ cameraKey: randKey(12), updatedAt: ts() }), '再発行しました');
+  },
+  delPhoto: b => {
+    const p = (state.wedding.photos || []).find(x => x.id === b.dataset.id);
+    if (!p || !confirm('この写真を削除しますか？')) return;
+    act(async () => {
+      await mutate(state.wedding.id, d => ({ photos: (d.photos || []).filter(x => x.id !== p.id) }));
+      if (p.path) await storage.ref(p.path).delete().catch(e => console.warn('Storage 削除失敗', e));
+    }, '削除しました');
+  },
+  delNijiResp: b => {
+    if (!confirm('この回答を削除しますか？')) return;
+    const { eid, id } = b.dataset;
+    act(() => mutate(state.wedding.id, d => ({
+      nijikai: (d.nijikai || []).map(n => n.id === eid ? { ...n, responses: (n.responses || []).filter(r => r.id !== id) } : n)
+    })), '削除しました');
+  },
+  forgetMe: () => { LS.del('wa_guest_' + state.wedding.id); shown.html['gv-answer'] = null; render(); },
+  uploadPhotos: async b => {
+    const sec = b.closest('section'), input = sec.querySelector('input[type=file]'), status = sec.querySelector('.up-status');
+    const files = [...(input.files || [])], w = state.wedding;
+    if (!files.length) return toast('写真を選択してください', 'ng');
+    b.disabled = input.disabled = true;
+    let ok = 0; const ng = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!/^image\//.test(file.type)) { ng.push(`${file.name}（画像ファイルではありません）`); continue; }
+      if (file.size > MAX_PHOTO) { ng.push(`${file.name}（15MBを超えています）`); continue; }
+      try {
+        await uploadOne(w.id, file, b.dataset.by, p => {
+          status.innerHTML = `${i + 1} / ${files.length} 枚目をアップロード中… ${Math.round(p * 100)}%<div class="progress"><i style="width:${(p * 100).toFixed(1)}%"></i></div>`;
+        });
+        ok++;
+      } catch (e) { console.error(e); ng.push(`${file.name}（${errMsg(e)}）`); }
+    }
+    status.innerHTML = `${ok}枚アップロードしました。` + (ng.length ? `<div class="err">アップロードできなかったファイル:<br>${ng.map(esc).join('<br>')}</div>` : '');
+    input.value = ''; b.disabled = input.disabled = false;
+    if (ok) toast(`${ok}枚アップロードしました`);
+  }
+};
+
+const changes = {
+  guestFilter: el => { state.guestFilter = el.value; render(); },
+  assignSeat: el => {
+    const gid = el.dataset.id, table = el.value;
+    act(() => mutate(state.wedding.id, d => {
+      const seating = (d.seating || []).map(t => ({ ...t, guestIds: (t.guestIds || []).filter(x => x !== gid) }));
+      if (table) {
+        const t = seating.find(x => x.table === table);
+        if (!t) throw userErr('テーブルが見つかりません');
+        t.guestIds.push(gid);
+      }
+      return { seating };
+    }));
+  },
+  toggleReturned: el => act(() => upsertItem('gifts', el.dataset.id, { returned: el.checked }))
+};
+
+const forms = {
+  join: f => { const code = normCode(formObj(f).code); location.href = `${BASE}?join=${encodeURIComponent(code)}`; },
+  createWedding: f => act(async () => {
+    const info = readInfo(f);
+    if (!info) return false;
+    const doc = {
+      ...info, inviteCode: await uniqueCode(), ownerKey: ownerKeys()[0], cameraKey: randKey(12), status: 'active',
+      guests: [], schedule: [], notices: [], seating: [], nijikai: [], gifts: [], photos: [],
+      createdAt: ts(), updatedAt: ts()
+    };
+    const ref = await db.collection('weddings').add(doc);
+    state.tab = 'share'; state.hostId = ref.id; go('host/' + encodeURIComponent(ref.id));
+  }, '結婚式を作成しました'),
+  saveInfo: f => act(async () => {
+    const info = readInfo(f);
+    if (!info) return false;
+    await wref(state.wedding.id).update({ ...info, updatedAt: ts() });
+  }, '保存しました'),
+  hostGuest: f => act(async () => {
+    const g = readGuestForm(f);
+    if (!g) return false;
+    const id = f.dataset.id, newId = uid(), key = normName(g.name);
+    await mutate(state.wedding.id, d => {
+      const guests = [...(d.guests || [])], now = Date.now();
+      let idx;
+      if (id) {
+        idx = guests.findIndex(x => x.id === id);
+        if (idx < 0) throw userErr('このゲストは既に削除されています。');
+        if (guests.some(x => x.id !== id && normName(x.name) === key)) throw userErr('同じお名前のゲストが既に登録されています。');
+      } else idx = guests.findIndex(x => normName(x.name) === key); // 同名は既存を更新
+      if (idx >= 0) guests[idx] = { ...guests[idx], ...g, updatedAt: now };
+      else guests.push({ id: newId, ...g, answeredAt: now, updatedAt: now, byHost: true });
+      return { guests };
+    });
+    state.guestEdit = null; render();
+  }, '保存しました'),
+  guestAnswer: f => act(async () => {
+    const g = readGuestForm(f);
+    if (!g) return false;
+    const w = state.wedding, code = state.code, newId = uid(), key = normName(g.name);
+    let resultId = null, updated = false;
+    await mutate(w.id, d => {
+      if (d.status === 'cancelled') throw userErr('この結婚式は中止されたため、回答を受け付けていません。');
+      if (normCode(d.inviteCode) !== code) throw userErr('この招待コードは無効になりました。');
+      const guests = [...(d.guests || [])], now = Date.now();
+      const idx = guests.findIndex(x => normName(x.name) === key); // 同姓同名の再回答は既存を更新
+      if (idx >= 0) { guests[idx] = { ...guests[idx], ...g, updatedAt: now }; resultId = guests[idx].id; updated = true; }
+      else { guests.push({ id: newId, ...g, answeredAt: now, updatedAt: now }); resultId = newId; updated = false; }
+      return { guests };
+    });
+    LS.set('wa_guest_' + w.id, resultId);
+    shown.html['gv-answer'] = null; render();
+    toast(updated ? 'ご回答を更新しました。ありがとうございます。' : 'ご回答を受け付けました。ありがとうございます。');
+  }),
+  seatLookup: f => {
+    const v = formObj(f), w = state.wedding;
+    const g = (w.guests || []).find(x => normName(x.name) === normName(v.name) && x.email && x.email.toLowerCase() === (v.email || '').toLowerCase());
+    if (g) { LS.set('wa_guest_' + w.id, g.id); state.lookupMsg = ''; }
+    else state.lookupMsg = 'ご回答が見つかりませんでした。お名前とメールアドレスをご確認ください。';
+    render();
+  },
+  nijiAnswer: f => act(async () => {
+    const v = formObj(f), eid = f.dataset.eid, w = state.wedding, code = state.code;
+    if (!v.name) { toast('お名前を入力してください', 'ng'); return false; }
+    if (!STATUS[v.status]) { toast('ご出欠を選択してください', 'ng'); return false; }
+    const count = Math.min(10, Math.max(1, parseInt(v.count, 10) || 1)), key = normName(v.name), nid = uid();
+    let rid = null;
+    await mutate(w.id, d => {
+      if (d.status === 'cancelled') throw userErr('この結婚式は中止されたため、回答を受け付けていません。');
+      if (normCode(d.inviteCode) !== code) throw userErr('この招待コードは無効になりました。');
+      const list = [...(d.nijikai || [])], i = list.findIndex(n => n.id === eid);
+      if (i < 0) throw userErr('二次会の案内が見つかりません。');
+      const rs = [...(list[i].responses || [])], j = rs.findIndex(r => normName(r.name) === key), now = Date.now();
+      const item = { name: v.name.slice(0, 40), status: v.status, count, message: (v.message || '').slice(0, 500) };
+      if (j >= 0) { rs[j] = { ...rs[j], ...item, updatedAt: now }; rid = rs[j].id; }
+      else { rs.push({ id: nid, ...item, answeredAt: now }); rid = nid; }
+      list[i] = { ...list[i], responses: rs };
+      return { nijikai: list };
+    });
+    LS.set(`wa_niji_${w.id}_${eid}`, rid);
+    shown.html['gv-niji'] = null; render();
+  }, '二次会のご出欠を送信しました'),
+  saveSched: f => act(async () => {
+    const v = formObj(f);
+    if (!v.time || !v.title) { toast('時刻と内容を入力してください', 'ng'); return false; }
+    await upsertItem('schedule', f.dataset.id, { time: v.time, title: v.title.slice(0, 80), note: (v.note || '').slice(0, 500) });
+    state.schedEdit = null; f.reset(); render();
+  }, '保存しました'),
+  saveNotice: f => act(async () => {
+    const v = formObj(f);
+    if (!v.title || !v.body) { toast('タイトルと本文を入力してください', 'ng'); return false; }
+    await upsertItem('notices', f.dataset.id, { title: v.title.slice(0, 80), body: v.body.slice(0, 2000) });
+    state.noticeEdit = null; f.reset(); render();
+  }, '保存しました'),
+  saveNiji: f => act(async () => {
+    const v = formObj(f);
+    if (!v.title) { toast('タイトルを入力してください', 'ng'); return false; }
+    if (v.url && !safeUrl(v.url)) { toast('URLは http:// または https:// で始まるURLを入力してください', 'ng'); return false; }
+    const item = {};
+    ['title', 'date', 'time', 'venue', 'address', 'url', 'fee', 'deadline', 'note'].forEach(k => { item[k] = v[k] || ''; });
+    await upsertItem('nijikai', f.dataset.id, f.dataset.id ? item : { ...item, responses: [] });
+    state.nijiEdit = null; render();
+  }, '保存しました'),
+  saveGift: f => act(async () => {
+    const v = formObj(f);
+    if (!v.name) { toast('お名前を入力してください', 'ng'); return false; }
+    const amount = v.amount === '' || v.amount == null ? '' : Math.max(0, Math.floor(Number(v.amount) || 0));
+    await upsertItem('gifts', f.dataset.id, { name: v.name.slice(0, 60), amount, note: (v.note || '').slice(0, 200), returned: v.returned === '1' });
+    state.giftEdit = null; f.reset(); render();
+  }, '保存しました')
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || !actions[b.dataset.act]) return;
+  e.preventDefault();
+  actions[b.dataset.act](b, e);
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-change]');
+  if (el && changes[el.dataset.change]) changes[el.dataset.change](el);
+});
+document.addEventListener('submit', async e => {
+  const f = e.target, fn = forms[f.dataset.form];
+  if (!fn) return;
+  e.preventDefault();
+  if (f.dataset.busy) return;
+  f.dataset.busy = '1';
+  if (document.activeElement && f.contains(document.activeElement)) document.activeElement.blur();
+  const btns = [...f.querySelectorAll('button')];
+  btns.forEach(b => { b.disabled = true; });
+  try { await fn(f); } finally { delete f.dataset.busy; btns.forEach(b => { b.disabled = false; }); }
+});
+
+/* ======================= 起動 ======================= */
+function init() {
+  window.addEventListener('online', updateConn);
+  window.addEventListener('offline', updateConn);
+  updateConn();
+  if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.storage) {
+    state.mode = 'fatal'; state.loading = false;
+    state.error = 'Firebase の読み込みに失敗しました。通信環境を確認して、ページを再読み込みしてください。';
+    return render();
+  }
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    storage = firebase.storage();
+  } catch (e) {
+    console.error(e);
+    state.mode = 'fatal'; state.loading = false; state.error = 'Firebase の初期化に失敗しました: ' + (e.message || e);
+    return render();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+}
+init();
+</script>
+</body>
+</html>

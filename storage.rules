@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// ============================================================================
+// 【注意】これは試作（プロトタイプ）用のルールです。本番運用には使わないでください。
+//
+// - 結婚式の写真（weddings/{weddingId}/photos/ 配下）は「誰でも」閲覧・アップロード・
+//   削除できる設定になっています（画像形式・15MB未満のみアップロード可）。
+// - 第三者による不適切な画像のアップロードや、写真の削除を防ぐことはできません。
+// - 本格運用では Firebase Authentication を導入し、
+//     ・アップロードは主催者とカメラマン（認証済みユーザー）のみ
+//     ・削除は主催者のみ
+//     ・閲覧はその結婚式のゲストのみ
+//   に制限するルールへ必ず置き換えてください。
+// ============================================================================
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // 試作用: 結婚式の写真の読み書きを許可
+    match /weddings/{weddingId}/photos/{fileName} {
+      allow read: if true;
+      allow create, update: if request.resource.size < 15 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      allow delete: if true;
+    }
+
+    // それ以外のパスはすべて拒否
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
