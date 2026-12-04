@@ -269,6 +269,7 @@ const QR = (() => {
 const MAX_PHOTO = 15 * 1024 * 1024;
 const BASE = location.origin + location.pathname;
 const params = new URLSearchParams(location.search);
+const GUEST_ONLY = !!window.__GUEST_ONLY__;
 const $app = document.getElementById('app');
 const STATUS = { attend: 'ご出席', decline: 'ご欠席', pending: '未定' };
 const STATUS_S = { attend: '出席', decline: '欠席', pending: '未定' };
@@ -435,6 +436,7 @@ function route() {
   state.error = ''; state.loading = true; state.guestEdit = state.schedEdit = state.noticeEdit = state.nijiEdit = state.giftEdit = null;
   if (params.has('join')) return startGuest(params.get('join'));
   if (params.has('camera')) return startCamera(params.get('camera'), params.get('k') || '');
+  if (GUEST_ONLY) { state.mode = 'top'; state.loading = false; return render(); }
   if (params.has('host')) {
     // 主催者用URL（別端末での管理用）: キーを取り込み、URLからキーを消す
     const id = params.get('host'), k = params.get('k') || '';
@@ -539,7 +541,7 @@ function topSecs() {
       ${state.joinError ? `<p class="err">${esc(state.joinError)}</p>` : ''}
       <p class="muted" style="margin-top:12px">招待URL（QRコード）をお持ちの方は、そちらを開くと直接招待状が表示されます。</p>
     </div>
-    <p class="muted" style="text-align:center;margin-top:60px;font-size:.78rem"><a href="${esc(BASE)}#hosts" style="color:var(--sub)">主催者（新郎新婦）の方はこちら</a></p>`
+    ${GUEST_ONLY ? '' : `<p class="muted" style="text-align:center;margin-top:60px;font-size:.78rem"><a href="${esc(BASE)}#hosts" style="color:var(--sub)">主催者（新郎新婦）の方はこちら</a></p>`}`
   }];
 }
 

@@ -1,8 +1,16 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": ["firebase.json", ".firebaserc", "**/.*", "SPEC.md", "README.md", "firestore.rules", "storage.rules"]
-  },
+  "hosting": [
+    {
+      "site": "shoutaijo",
+      "public": "public-guest",
+      "ignore": ["**/.*"]
+    },
+    {
+      "site": "shoutaijo-host",
+      "public": "public-host",
+      "ignore": ["**/.*"]
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules"
   },
