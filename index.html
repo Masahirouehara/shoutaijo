@@ -30,6 +30,12 @@ textarea{min-height:90px;resize:vertical}
 .f{display:block;margin:10px 0}
 .f>span,.lbl{display:block;font-size:.85rem;color:var(--sub);margin-bottom:3px}
 .req::after{content:" *";color:var(--rose)}
+.tag{display:inline-block;font-size:.7rem;line-height:1.6;padding:0 7px;border-radius:999px;margin-left:6px;vertical-align:1px;font-weight:normal}
+.tag.need{background:var(--rose);color:#fff}
+.tag.opt{border:1px solid var(--line);color:var(--sub);background:#fff}
+.hint{display:block;font-size:.78rem;color:var(--sub);margin-top:3px}
+.banner.save{background:#fff3d6;border:2px solid var(--gold);color:var(--ink)}
+.banner.save h2{margin:0 0 6px;font-size:1.1rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -291,7 +297,8 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2
 const ts = () => firebase.firestore.FieldValue.serverTimestamp();
 const people = g => 1 + (g.companions || []).length;
 const coupleName = w => `${w.groom?.name || '新郎'} & ${w.bride?.name || '新婦'}`;
-const inviteUrl = w => `${PUBLIC_BASE}?join=${encodeURIComponent(w.inviteCode || '')}`;
+const hostUrl = w => `${BASE}?host=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.ownerKey || '')}`;
+const inviteUrl = w =>`${PUBLIC_BASE}?join=${encodeURIComponent(w.inviteCode || '')}`;
 
 function fmtDate(s) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || '';
@@ -366,7 +373,7 @@ const state = {
   mode: 'boot', loading: true, error: '', conn: 'ok',
   wedding: null, weddings: [], hostId: '', code: '', camKey: '',
   tab: 'guests', guestEdit: null, guestFilter: 'all', schedEdit: null, noticeEdit: null, nijiEdit: null, giftEdit: null,
-  joinError: '', lookupMsg: ''
+  joinError: '', lookupMsg: '', justCreated: ''
 };
 let db = null, storage = null, unsubs = [];
 
@@ -473,6 +480,7 @@ async function startGuest(raw) {
 function startCamera(id, k) { state.mode = 'camera'; state.camKey = k; render(); watchWedding(id); }
 function startHost(id) {
   if (state.hostId !== id) state.tab = 'guests';
+  if (state.justCreated && state.justCreated !== id) state.justCreated = '';
   state.hostId = id; state.mode = 'host'; render(); watchWedding(id);
 }
 function startHostList() {
@@ -570,10 +578,19 @@ function hostListSecs() {
       <div class="muted">招待コード ${esc(w.inviteCode)} ／ 回答 ${s.parties}組 ／ 出席 ${s.attend.people}名（同伴者込み）</div>
     </div><button class="btn" data-act="go" data-to="host/${esc(encodeURIComponent(w.id))}">管理する</button></div></div>`;
   }).join('');
+  const note = items
+    ? '<p class="muted" style="margin-top:12px">※ この一覧には、このブラウザで作成した結婚式（または主催者用URLで開いた結婚式）が表示されます。別の端末で管理する場合は、各結婚式の「招待URL・QR」タブにある主催者用URLを開いてください。</p>'
+    : `<div class="banner info" style="margin-top:12px"><b>以前に作った結婚式が見当たらない場合</b>
+      <p style="margin:6px 0 0">結婚式は、作ったときのスマホ・パソコン（と同じアプリ）でだけ、ここに自動で表示されます。別のスマホ・パソコンで開いている場合や、閲覧履歴を消した場合は表示されません。結婚式のデータが消えたわけではありません。</p>
+      <p style="margin:6px 0 0">次のどちらかの方法で、もう一度表示できます。</p>
+      <ol style="margin:4px 0 0;padding-left:1.4em">
+        <li>結婚式を作ったときに保存した「管理用のアドレス（URL）」を開く。<br><span class="muted">アドレスの途中に「?host=」と書かれたものです。メモやメールに保存していないか探してみてください。</span></li>
+        <li>結婚式を作ったときのスマホ・パソコンでこのページを開き、結婚式の「招待URL・QR」タブにある管理用のアドレスをコピーして、この端末で開く。</li>
+      </ol></div>`;
   return [
-    { k: 'hl-head', html: `<div class="topbar" style="margin-top:8px"><a class="btn sm ghost" href="${esc(BASE)}">← トップ</a><button class="btn primary" data-act="go" data-to="new">＋ 新しい結婚式を作成</button></div><h1 style="font-size:1.4rem">主催者メニュー</h1>` },
+    { k: 'hl-head',html: `<div class="topbar" style="margin-top:8px"><a class="btn sm ghost" href="${esc(BASE)}">← トップ</a><button class="btn primary" data-act="go" data-to="new">＋ 新しい結婚式を作成</button></div><h1 style="font-size:1.4rem">主催者メニュー</h1>` },
     { k: 'hl-list', html: `<div class="card"><h2>結婚式の一覧</h2>${items || '<p class="muted">まだ結婚式がありません。「新しい結婚式を作成」から始めましょう。</p>'}
-      <p class="muted" style="margin-top:12px">※ この一覧には、このブラウザで作成した結婚式（または主催者用URLで開いた結婚式）が表示されます。別の端末で管理する場合は、各結婚式の「招待URL・QR」タブにある主催者用URLを開いてください。</p></div>` }
+      ${note}</div>` }
   ];
 }
 function infoForm(w, form, label) {
@@ -627,6 +644,12 @@ function hostSecs() {
       <h1 style="font-size:1.45rem;margin:10px 0 0">${esc(coupleName(w))} ${cancelled ? '<span class="badge b-cancel">中止</span>' : ''}</h1>
       <div class="muted">${esc(fmtDate(w.date))}　${esc(w.venue?.name || '')}　招待コード <b>${esc(w.inviteCode)}</b></div>
       ${cancelled ? '<div class="banner ng">この結婚式は「中止」に設定されています。ゲストからの出欠回答・二次会回答・カメラマンのアップロードは受け付けません。</div>' : ''}` },
+    ...(state.justCreated === w.id ? [{ k: 'h-saveurl', html: `<div class="banner save" role="alert"><h2>⚠ 主催者用URLを必ず保存してください</h2>
+      <p style="margin:0 0 6px">別のスマホやPCでも管理できるよう、この主催者用URLを必ず保存してください。別の端末では、このURLを開くとこの結婚式を管理できます。</p>
+      <p class="muted" style="margin:0 0 6px">このURLがないと、この端末以外（機種変更・閲覧履歴の削除後なども含む）ではこの結婚式を管理できなくなります。メモ帳や自分宛てのメールなどに貼り付けて保存しておきましょう。</p>
+      <div class="url">${esc(hostUrl(w))}</div>
+      <div class="row"><button class="btn primary" data-act="copy" data-text="${esc(hostUrl(w))}">主催者用URLをコピー</button><button class="btn sm ghost" data-act="dismissSaveUrl">保存しました（閉じる）</button></div>
+      <p class="muted" style="margin:6px 0 0">このURLは「招待URL・QR」タブからもいつでも確認できます。ゲストには共有しないでください。</p></div>` }] : []),
     { k: 'h-tabs', html: `<nav class="tabs">${TABS.map(([k, l]) => `<button class="btn sm ${state.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>` }
   ];
   const t = state.tab, add = (k, html) => secs.push({ k: t + '-' + k, html });
@@ -692,19 +715,23 @@ const compRow = (c = {}) => `<div class="comp-row"><input name="compName" maxlen
 function guestFormHtml(w, g, form, label) {
   g = g || {};
   const radio = (name, val, lab) => `<label><input type="radio" name="${name}" value="${val}" ${g[name] === val ? 'checked' : ''} required> ${lab}</label>`;
+  const NEED = '<span class="tag need">必須</span>', OPT = '<span class="tag opt">任意</span>';
+  const guest = form === 'guestAnswer';
   return `<form data-form="${form}" data-id="${esc(g.id || '')}">
+    <p class="muted" style="margin:4px 0 2px">${NEED} は必ずご入力ください。${OPT} の項目は空欄のままでも送信できます。</p>
     <div class="grid2">
-      <label class="f"><span class="req">お名前</span><input name="name" maxlength="40" required value="${esc(g.name || '')}" autocomplete="name"></label>
-      <label class="f"><span>ふりがな</span><input name="kana" maxlength="60" value="${esc(g.kana || '')}"></label>
+      <label class="f"><span>お名前${NEED}</span><input name="name" maxlength="40" required value="${esc(g.name || '')}" autocomplete="name"></label>
+      <label class="f"><span>ふりがな${OPT}</span><input name="kana" maxlength="60" value="${esc(g.kana || '')}"></label>
     </div>
-    <div class="f"><span class="lbl req">ご出欠</span><div class="choices">${radio('status', 'attend', 'ご出席')}${radio('status', 'decline', 'ご欠席')}${radio('status', 'pending', '未定')}</div></div>
-    <div class="f"><span class="lbl req">ゲスト区分</span><div class="choices">${radio('side', 'groom', `新郎（${esc(w.groom?.name || '')}）側`)}${radio('side', 'bride', `新婦（${esc(w.bride?.name || '')}）側`)}</div></div>
-    <div class="f"><span class="lbl">同伴者（お子様を含む）</span><div class="comps">${(g.companions || []).map(compRow).join('')}</div>
+    <div class="f"><span class="lbl">ご出欠${NEED}</span><div class="choices">${radio('status', 'attend', 'ご出席')}${radio('status', 'decline', 'ご欠席')}${radio('status', 'pending', '未定')}</div></div>
+    <div class="f"><span class="lbl">ゲスト区分${NEED}</span><div class="choices">${radio('side', 'groom', `新郎（${esc(w.groom?.name || '')}）側`)}${radio('side', 'bride', `新婦（${esc(w.bride?.name || '')}）側`)}</div></div>
+    <div class="f"><span class="lbl">同伴者（お子様を含む）${OPT}</span><div class="comps">${(g.companions || []).map(compRow).join('')}</div>
       <button type="button" class="btn sm" data-act="addComp">＋ 同伴者を追加</button></div>
-    <label class="f"><span>アレルギー・食事制限（同伴者の分も）</span><textarea name="allergy" maxlength="500" style="min-height:60px">${esc(g.allergy || '')}</textarea></label>
-    <label class="f"><span>ご住所</span><input name="address" maxlength="200" autocomplete="street-address" value="${esc(g.address || '')}"></label>
-    <label class="f"><span>メールアドレス</span><input name="email" type="email" maxlength="120" autocomplete="email" value="${esc(g.email || '')}"></label>
-    <label class="f"><span>新郎新婦へのメッセージ</span><textarea name="message" maxlength="1000">${esc(g.message || '')}</textarea></label>
+    <label class="f"><span>アレルギー・食事制限（同伴者の分も）${OPT}</span><textarea name="allergy" maxlength="500" style="min-height:60px">${esc(g.allergy || '')}</textarea></label>
+    <label class="f"><span>ご住所${OPT}${guest ? '<span class="hint">新郎新婦からの郵送物（お礼状など）のために使います。</span>' : ''}</span><input name="address" maxlength="200" autocomplete="street-address" value="${esc(g.address || '')}"></label>
+    <label class="f"><span>メールアドレス${OPT}${guest ? '<span class="hint">別の端末で席次を確認するときの照合に使います。</span>' : ''}</span><input name="email" type="email" maxlength="120" autocomplete="email" value="${esc(g.email || '')}">
+      ${guest ? '<span class="hint">※ 未入力の場合、別の端末では席次を確認できません。</span>' : ''}</label>
+    <label class="f"><span>新郎新婦へのメッセージ${OPT}</span><textarea name="message" maxlength="1000">${esc(g.message || '')}</textarea></label>
     <button class="btn primary">${label}</button>
   </form>`;
 }
@@ -858,7 +885,7 @@ function giftsTab(w, add) {
 function shareTab(w, add) {
   const inv = inviteUrl(w);
   const cam = `${PUBLIC_BASE}?camera=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.cameraKey || '')}`;
-  const host = `${BASE}?host=${encodeURIComponent(w.id)}&k=${encodeURIComponent(w.ownerKey || '')}`;
+  const host = hostUrl(w);
   let qr;
   try { const svg = QR.svg(inv); qr = `<div class="qr">${svg}</div><a class="btn sm" download="invite-qr-${esc(w.inviteCode)}.svg" href="data:image/svg+xml;charset=utf-8,${esc(encodeURIComponent(svg))}">QRコードを保存（SVG）</a>`; }
   catch (e) { qr = `<p class="err">QRコードを生成できませんでした: ${esc(e.message)}</p>`; }
@@ -874,7 +901,7 @@ function shareTab(w, add) {
     <p class="muted">写真のアップロード専用画面です。カメラマンの方にだけお渡しください。</p></div>`);
   add('host', `<div class="card"><h2>主催者用URL（別の端末で管理する場合）</h2><div class="url">${esc(host)}</div>
     <div class="row"><button class="btn sm" data-act="copy" data-text="${esc(host)}">URLをコピー</button></div>
-    <p class="muted">このURLを開いた端末でも、この結婚式を管理できるようになります。ゲストには共有しないでください。<br>※ 試作版のため、ログインによる本人確認は行っていません。</p></div>`);
+    <p class="muted">このURLを開いた端末でも、この結婚式を管理できるようになります。メモや自分宛てのメールなどに保存しておいてください。<br>このURLを知っている人は誰でもこの結婚式を管理できます。ゲストには共有しないでください。</p></div>`);
 }
 
 /* ---------- ゲスト専用ビュー ---------- */
@@ -1001,6 +1028,7 @@ const actions = {
   go: b => go(b.dataset.to),
   tab: b => { state.tab = b.dataset.tab; state.guestEdit = state.schedEdit = state.noticeEdit = state.nijiEdit = state.giftEdit = null; render(); window.scrollTo({ top: 0 }); },
   copy: b => copyText(b.dataset.text),
+  dismissSaveUrl: () => { state.justCreated = ''; render(); },
   addComp: b => {
     const box = b.closest('form').querySelector('.comps');
     if (box.children.length >= 10) return toast('同伴者は10名までです', 'ng');
@@ -1155,7 +1183,7 @@ const forms = {
       createdAt: ts(), updatedAt: ts()
     };
     const ref = await db.collection('weddings').add(doc);
-    state.tab = 'share'; state.hostId = ref.id; go('host/' + encodeURIComponent(ref.id));
+    state.tab = 'share'; state.hostId = ref.id; state.justCreated = ref.id; go('host/' + encodeURIComponent(ref.id));
   }, '結婚式を作成しました'),
   saveInfo: f => act(async () => {
     const info = readInfo(f);
@@ -1184,16 +1212,33 @@ const forms = {
     const g = readGuestForm(f);
     if (!g) return false;
     const w = state.wedding, code = state.code, newId = uid(), key = normName(g.name);
+    const myId = LS.get('wa_guest_' + w.id, '');
+    const DUP_MSG = '同じお名前の回答がすでにあります。ご本人の回答として更新しますか？';
+    // 同名の既存回答がこの端末で回答した自分の回答でなければ、送信前に確認する
+    let allowId = '';
+    const other = (w.guests || []).find(x => normName(x.name) === key);
+    if (other && other.id !== myId) {
+      if (!confirm(DUP_MSG)) return false;
+      allowId = other.id;
+    }
     let resultId = null, updated = false;
-    await mutate(w.id, d => {
-      if (d.status === 'cancelled') throw userErr('この結婚式は中止されたため、回答を受け付けていません。');
-      if (normCode(d.inviteCode) !== code) throw userErr('この招待コードは無効になりました。');
-      const guests = [...(d.guests || [])], now = Date.now();
-      const idx = guests.findIndex(x => normName(x.name) === key); // 同姓同名の再回答は既存を更新
-      if (idx >= 0) { guests[idx] = { ...guests[idx], ...g, updatedAt: now }; resultId = guests[idx].id; updated = true; }
-      else { guests.push({ id: newId, ...g, answeredAt: now, updatedAt: now }); resultId = newId; updated = false; }
-      return { guests };
-    });
+    for (let attempt = 0; ; attempt++) {
+      let needConfirm = '';
+      await mutate(w.id, d => {
+        needConfirm = '';
+        if (d.status === 'cancelled') throw userErr('この結婚式は中止されたため、回答を受け付けていません。');
+        if (normCode(d.inviteCode) !== code) throw userErr('この招待コードは無効になりました。');
+        const guests = [...(d.guests || [])], now = Date.now();
+        const idx = guests.findIndex(x => normName(x.name) === key); // 同姓同名の再回答は既存を更新
+        if (idx >= 0 && guests[idx].id !== myId && guests[idx].id !== allowId) { needConfirm = guests[idx].id; return null; } // 送信直前に他の方が同名で回答した場合
+        if (idx >= 0) { guests[idx] = { ...guests[idx], ...g, updatedAt: now }; resultId = guests[idx].id; updated = true; }
+        else { guests.push({ id: newId, ...g, answeredAt: now, updatedAt: now }); resultId = newId; updated = false; }
+        return { guests };
+      });
+      if (!needConfirm) break;
+      if (attempt >= 2 || !confirm(DUP_MSG)) return false;
+      allowId = needConfirm;
+    }
     LS.set('wa_guest_' + w.id, resultId);
     shown.html['gv-answer'] = null; render();
     toast(updated ? 'ご回答を更新しました。ありがとうございます。' : 'ご回答を受け付けました。ありがとうございます。');
